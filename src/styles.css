@@ -1,0 +1,97 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&display=swap");
+
+:root {
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #323232;
+  background: #fff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --accent: #000;
+  --ink: #323232;
+  --muted: #8a8a8a;
+  --rule: #dedede;
+  --mono: Arial;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+button, input { font: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button, a, input { touch-action: manipulation; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+button:disabled { cursor: default; opacity: .45; }
+::selection { background: #d8d8d8; }
+svg { display: block; }
+
+.page { width: 100%; max-width: 1800px; margin: 0 auto; padding: 0 28px; }
+@media (max-width: 520px) { .page { padding: 0 16px; } }
+.site-header { display: flex; align-items: center; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--rule); gap: 12px 24px; }
+.wordmark { display: flex; align-items: center; gap: 13px; color: var(--ink); text-decoration: none; font-size: 16px; font-weight: 700; letter-spacing: .17em; }
+.wordmark svg { width: 28px; height: 30px; fill: none; stroke: var(--ink); stroke-width: 1.35; stroke-linejoin: round; }
+.header-divider { height: 20px; width: 1px; background: var(--rule); }
+.header-tagline { font-size: 13px; color: #818181; }
+.study-switch { display: flex; align-items: center; margin-left: auto; gap: 20px; font-size: 13px; }
+.study-switch a { display: flex; align-items: center; gap: 7px; text-decoration: none; color: #999999; padding: 7px 0; }
+.study-switch a > span { font: 13px var(--mono); color: #acacac; }
+.study-switch a[aria-current="page"] { color: var(--ink); }
+.study-switch a[aria-current="page"] > span { color: var(--accent); }
+
+.eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 22px; color: var(--accent); font: 13px var(--mono); letter-spacing: .08em; }
+.eyebrow > span { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+h1 { margin: 0; font-family: Georgia; font-weight: 400; font-size: 48px; line-height: 1.12; letter-spacing: -.055em; }
+h1 em { font-weight: 400; color: #848484; }
+.drawing-plate.iso-plate { margin: 0; padding: 0; background: #eeeeee; box-shadow: none; border: 1px solid #e3e3e3; border-radius: 5px; position: relative; isolation: isolate; overflow: hidden; }
+.drawing-plate::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(#9a9a9a1f .6px, transparent .6px); background-size: 16px 16px; }
+.registration { position: absolute; width: 7px; height: 7px; border-color: #bcbcbc; border-style: solid; pointer-events: none; }
+.corner-tl { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
+.corner-tr { top: 10px; right: 10px; border-width: 1px 1px 0 0; }
+.corner-bl { bottom: 10px; left: 10px; border-width: 0 0 1px 1px; }
+.corner-br { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; }
+.drawing-plate {
+  --anatomy-paper: #ededed;
+  --anatomy-top: #fafafa;
+  --anatomy-shade-0: #c5c5c5;
+  --anatomy-shade-1: #cecece;
+  --anatomy-shade-2: #dadada;
+  --anatomy-shade-3: #e6e6e6;
+  --anatomy-hi: #727272;
+  --anatomy-mid: #878787;
+  --anatomy-lo: #b0b0b0;
+  --anatomy-faint: #d4d4d4;
+  --anatomy-dot: #6f6f6f;
+  --anatomy-weight: .55px;
+}
+input[type="range"] { display: block; width: 100%; height: 3px; margin: 0; border: 0; border-radius: 3px; appearance: none; cursor: ew-resize; background: linear-gradient(to right, var(--accent) var(--range-progress), #dddddd var(--range-progress)); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; border: 3px solid #f7f7f7; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+input[type="range"]::-moz-range-thumb { width: 7px; height: 7px; border: 3px solid #f7f7f7; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 8px; }
+.site-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 0 30px; border-top: 1px solid var(--rule); color: #979797; font-size: 13px; }
+.footer-meta { font: 13px var(--mono); letter-spacing: .07em; }
+.footer-meta > span { padding: 0 15px; color: #bdbdbd; }
+
+@media (max-width: 1120px) {
+  .header-tagline { display: none; }
+  .site-header .study-switch { gap: 14px; }
+}
+@media (max-width: 1100px) { .header-divider { display: none; } h1 { font-size: 44px; } }
+@media (max-width: 800px) { h1 { font-size: 46px; } h1 br { display: none; } h1 em { margin-left: .15em; } }
+@media (max-width: 600px) {
+  .site-header .study-switch { margin-left: 0; width: 100%; justify-content: space-between; gap: 9px; }
+  .study-switch a > span { display: none; }
+}
+@media (max-width: 480px) {
+  .wordmark { font-size: 13px; gap: 10px; }
+  .wordmark svg { width: 23px; height: 26px; }
+  .eyebrow { margin-bottom: 17px; }
+  h1 { font-size: 42px; } h1 br { display: block; } h1 em { margin-left: 0; }
+  .site-footer { align-items: flex-start; flex-direction: column; gap: 10px; padding-top: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Neutral application palette; reviewed library sources stay unchanged. */
+.iso, .iso[data-theme="light"] { --anatomy-mono: Arial; --anatomy-red: #000; --anatomy-green: #000; --anatomy-blue: #000; --anatomy-page: #fff; --anatomy-card: #fff; --anatomy-text: #555; --anatomy-strong: #000; --anatomy-muted: #777; --anatomy-paper: #fafafa; --anatomy-face: #fff; --anatomy-top: #fff; --anatomy-shade-0: #ddd; --anatomy-shade-1: #e5e5e5; --anatomy-shade-2: #eee; --anatomy-shade-3: #f4f4f4; --anatomy-lit-top: #fff; --anatomy-lit-shade: #eee; --anatomy-hi: #222; --anatomy-mid: #888; --anatomy-lo: #bbb; --anatomy-faint: #ddd; --anatomy-halo: #888; --anatomy-dot: #444; }
+:root { font-size: 13px; }
+body, button { font-size: 13px; }
+h1, h2, h3 { font-family: Georgia; }
+.iso-plate-corner { font-size: 13px; }
