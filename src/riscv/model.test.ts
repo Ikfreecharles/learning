@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { INITIAL, OPERATIONS, REFERENCE, controlsOf, decode, encode, fieldsOf, hex, instructionFor, parseWord, traceOf } from "./model.ts";
+import { ART, BLOCKS, BOARD, NETS, P, PORTS, VIEW, createScene, netLabel, netUsed, planeAt, port } from "./geometry.ts";
+import { iso, type Flat } from "../../kit/iso-kit.ts";
+import { INITIAL, OPERATIONS, PARTS, REFERENCE, controlsOf, decode, encode, fieldsOf, hex, instructionFor, parseWord, traceOf } from "./model.ts";
 
 test("the eight requested operations use correct R/I/S/B encodings and reject the removed operations", () => {
   assert.deepEqual(OPERATIONS.map((op) => op.id), ["and", "or", "add", "sub", "lw", "sw", "beq", "addi"]);
@@ -49,11 +51,15 @@ test("arithmetic and immediate operations match independent BigInt word arithmet
 
 test("the 4-bit ALUControl output is decoded separately from the 2-bit ALUOp request", () => {
   const expected = { and: "0000", or: "0001", add: "0010", sub: "0110", lw: "0010", sw: "0010", beq: "0110", addi: "0010" };
+  const functionWire = NETS.find((net) => net.id === "function")!;
+  assert.equal(functionWire.from, "ac-out");
+  assert.equal(functionWire.to, "alu-fn");
   for (const operation of OPERATIONS) {
     const trace = traceOf(instructionFor(operation.id), INITIAL);
     assert.equal(trace.aluControl, expected[operation.id]);
     assert.equal(trace.controls.aluOp, operation.format === "R" ? "10" : operation.id === "beq" ? "01" : "00");
     assert.equal(controlsOf(trace).find((control) => control.name === "ALUControl")!.value, expected[operation.id]);
+    assert.equal(netLabel(functionWire, trace), `${expected[operation.id]} · ${trace.aluOperation.toUpperCase()}`);
   }
   for (const operation of ["lw", "sw", "addi"] as const) for (const immediate of [-2048, -1, 1024, 2047]) {
     assert.equal(traceOf({ ...instructionFor(operation), immediate }, INITIAL).aluControl, "0010", "immediate function-position bits never override an ADD request");
@@ -126,4 +132,147 @@ test("editable words reject invalid text and respect signed/unsigned boundaries"
   for (const [text, word] of [["-2147483648", 0x80000000], ["4294967295", 0xffffffff], ["-1", 0xffffffff], ["0Xffffffff", 0xffffffff], [" 12 ", 12], ["0", 0]] as const) assert.equal(parseWord(text), word);
   for (const text of ["", "-", "0x", "1.2", "1e3", "12x", "-2147483649", "4294967296", "0x100000000", "Infinity"]) assert.equal(parseWord(text), null);
   assert.equal(hex(-1), "0xFFFFFFFF");
+});
+
+function distance(point: Flat, a: Flat, b: Flat): number {
+  const dx = b[0] - a[0]; const dy = b[1] - a[1];
+  const t = Math.max(0, Math.min(1, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(point[0] - a[0] - t * dx, point[1] - a[1] - t * dy);
+}
+test("square blocks, conventional ALU/MUX silhouettes and ports agree with the drawn connections", () => {
+  assert.equal(new Set(BLOCKS.map((item) => item.id)).size, PARTS.length);
+  for (const item of ART) {
+    if (item.block.shape === "square") { assert.equal(item.block.w, item.block.h); assert.equal(item.ring.length, 4); }
+    if (["alu", "plus4", "branch-add"].includes(item.block.id)) { assert.equal(item.block.shape, "alu"); assert.equal(item.ring.length, 7); }
+    if (item.block.id === "branch-and") { assert.equal(item.block.shape, "and"); assert.ok(item.ring.length > 20); }
+    if (["alu-src", "writeback", "pc-mux"].includes(item.block.id)) assert.equal(item.block.shape, "mux");
+    for (const pin of PORTS.filter((pin) => pin.part === item.block.id)) assert.ok(Math.min(...item.ring.map((a, at) => distance(pin.at, a, item.ring[(at + 1) % item.ring.length]))) < 0.001, `${pin.id} must land on its symbol`);
+  }
+  assert.equal(NETS.find((net) => net.id === "read-data")!.to, "wb-zero");
+  assert.equal(NETS.find((net) => net.id === "result")!.to, "wb-one");
+  assert.deepEqual(NETS.filter((net) => net.from === "im-word").map((net) => port(net.to).part), ["control", "registers", "registers", "registers", "immediate", "alu-control"]);
+  for (const net of NETS) for (const [x, y] of [port(net.from).at, ...net.via, port(net.to).at]) assert.ok(x >= 0 && y >= 0 && x <= VIEW.width && y <= VIEW.height);
+  for (const paths of [BOARD, ...ART.map((item) => item.paths)]) for (const d of [paths.fill, paths.top, paths.outline, ...paths.shades]) assert.ok(!/NaN|Infinity|undefined/.test(d));
+  const point: Flat = [500, 400]; const plane = planeAt(point, 8); const projected = iso([...plane, 8], P);
+  assert.ok(Math.hypot(projected[0] - point[0], projected[1] - point[1]) < 1e-10);
+  for (const operation of OPERATIONS) {
+    const trace = traceOf(instructionFor(operation.id), INITIAL);
+    assert.equal(netUsed(NETS.find((net) => net.id === "read-data")!, trace), operation.id === "lw");
+    assert.equal(netUsed(NETS.find((net) => net.id === "store")!, trace), operation.id === "sw");
+    assert.equal(netUsed(NETS.find((net) => net.id === "imm-alu")!, trace), ["lw", "sw", "addi"].includes(operation.id));
+    assert.equal(netUsed(NETS.find((net) => net.id === "indices-rs2")!, trace), operation.format !== "I");
+    assert.equal(netUsed(NETS.find((net) => net.id === "index-rd")!, trace), !["sw", "beq"].includes(operation.id));
+  }
+});
+
+test("separate memory control wires carry the selected instruction's independent read/write signals", () => {
+  const read = NETS.find((net) => net.id === "memread")!;
+  const write = NETS.find((net) => net.id === "memwrite")!;
+  assert.notEqual(read.from, write.from);
+  assert.notEqual(read.to, write.to);
+  for (const net of [read, write]) {
+    assert.equal(port(net.from).part, "control");
+    assert.equal(port(net.to).part, "memory");
+    assert.equal(net.kind, "control");
+  }
+  for (const operation of OPERATIONS) {
+    const trace = traceOf(instructionFor(operation.id), INITIAL);
+    const readBit = operation.id === "lw" ? 1 : 0;
+    const writeBit = operation.id === "sw" ? 1 : 0;
+    assert.equal(netLabel(read, trace), `MemRead (${readBit})`);
+    assert.equal(netLabel(write, trace), `MemWrite (${writeBit})`);
+    assert.equal(controlsOf(trace).find((control) => control.name === "MemRead")!.value, String(readBit));
+    assert.equal(controlsOf(trace).find((control) => control.name === "MemWrite")!.value, String(writeBit));
+    // A deasserted control is still a driven 0, rather than an unused data path.
+    assert.ok(netUsed(read, trace));
+    assert.ok(netUsed(write, trace));
+  }
+  const edited = traceOf({ ...REFERENCE, rs1: 17, rs2: 29 }, INITIAL);
+  assert.equal(netLabel(NETS.find((net) => net.id === "read-a")!, edited), "A · x17");
+  assert.equal(netLabel(NETS.find((net) => net.id === "read-b")!, edited), "x29");
+  assert.equal(netLabel(NETS.find((net) => net.id === "store")!, traceOf({ ...instructionFor("sw"), rs2: 29 }, INITIAL)), "store data · x29");
+});
+
+
+test("compact layouts preserve every net inside the frame and keep the AND output on its curved face", () => {
+  for (const width of [280, 320, 350, 390, 600, 799, 900, 1120, 1320, 1744]) {
+    const scene = createScene(width);
+    assert.equal(scene.view.width, width);
+    assert.ok(scene.view.height <= 808);
+    assert.equal(scene.blocks.length, 14);
+    if (width > 1120) {
+      const reference = createScene(1120);
+      assert.equal(scene.view.height, reference.view.height);
+      assert.deepEqual(scene.blocks.map((block) => [block.id, block.y, block.w, block.h]), reference.blocks.map((block) => [block.id, block.y, block.w, block.h]));
+    }
+    assert.deepEqual(scene.routes.map((net) => [net.id, net.from, net.to]), NETS.map((net) => [net.id, net.from, net.to]));
+    for (const route of scene.routes) {
+      assert.deepEqual(route.points[0], scene.ports.find((pin) => pin.id === route.from)!.at);
+      assert.deepEqual(route.points[route.points.length - 1], scene.ports.find((pin) => pin.id === route.to)!.at);
+      for (const [x, y] of route.points) assert.ok(x >= 0 && y >= 0 && x <= scene.view.width && y <= scene.view.height, `${width}: ${route.id}`);
+      for (let at = 1; at < route.points.length; at++) assert.ok(route.points[at][0] === route.points[at - 1][0] || route.points[at][1] === route.points[at - 1][1], `${route.id}: orthogonal connection`);
+      const source = scene.ports.find((pin) => pin.id === route.from)!.part;
+      const target = scene.ports.find((pin) => pin.id === route.to)!.part;
+      for (const block of scene.blocks) {
+        if (block.id === source || block.id === target) continue;
+        const left = block.x - block.w / 2 + 1e-7; const right = block.x + block.w / 2 - 1e-7;
+        const top = block.y - block.h / 2 + 1e-7; const bottom = block.y + block.h / 2 - 1e-7;
+        for (let at = 1; at < route.points.length; at++) {
+          const a = route.points[at - 1]; const b = route.points[at];
+          const horizontal = a[1] === b[1] && a[1] > top && a[1] < bottom && Math.min(a[0], b[0]) < right && Math.max(a[0], b[0]) > left;
+          const vertical = a[0] === b[0] && a[0] > left && a[0] < right && Math.min(a[1], b[1]) < bottom && Math.max(a[1], b[1]) > top;
+          assert.ok(!horizontal && !vertical, `${width}: ${route.id} must clear ${block.id}`);
+        }
+      }
+    }
+    for (let first = 0; first < scene.routes.length; first++) for (let second = first + 1; second < scene.routes.length; second++) {
+      const a = scene.routes[first]; const b = scene.routes[second];
+      if (a.from === b.from) continue;
+      for (let one = 1; one < a.points.length; one++) for (let two = 1; two < b.points.length; two++) {
+        const p = a.points[one - 1]; const q = a.points[one]; const r = b.points[two - 1]; const s = b.points[two];
+        for (const axis of [0, 1]) {
+          if (Math.abs(p[axis] - q[axis]) > 1e-9 || Math.abs(r[axis] - s[axis]) > 1e-9 || Math.abs(p[axis] - r[axis]) > 1e-9) continue;
+          const other = 1 - axis;
+          const overlap = Math.min(Math.max(p[other], q[other]), Math.max(r[other], s[other])) - Math.max(Math.min(p[other], q[other]), Math.min(r[other], s[other]));
+          // Exact symbol ports can add a subpixel jog when joining the 2px grid.
+          assert.ok(overlap <= (scene.narrow ? 1 : 0) + 1e-8, `${width}: unrelated nets ${a.id}/${b.id} must not share a routed grid edge`);
+        }
+      }
+    }
+    const gate = scene.blocks.find((block) => block.id === "branch-and")!;
+    const inputA = scene.ports.find((pin) => pin.id === "and-branch")!;
+    const inputB = scene.ports.find((pin) => pin.id === "and-zero")!;
+    const output = scene.ports.find((pin) => pin.id === "and-out")!;
+    assert.ok(Math.abs(inputA.at[0] - (gate.x - gate.w / 2)) < 1e-9);
+    assert.ok(Math.abs(inputB.at[0] - (gate.x - gate.w / 2)) < 1e-9);
+    assert.ok(Math.abs(output.at[0] - (gate.x + gate.w / 2)) < 1e-9);
+    assert.ok(Math.abs(output.at[1] - (gate.y)) < 1e-9);
+  }
+});
+
+test("aligned data inputs stay straight, shared buses have junctions, and independent crossings do not", () => {
+  for (const width of [900, 1120, 1320, 1744]) {
+    const scene = createScene(width);
+    for (const id of ["sequential", "read-a", "operand-b"]) {
+      const route = scene.routes.find((net) => net.id === id)!;
+      assert.equal(route.points.length, 2, `${id} needs no intermediate bend`);
+      assert.equal(route.points[0][1], route.points[1][1]);
+    }
+    for (const id of ["indices", "whole", "imm-alu", "pc-branch"]) {
+      const branch = scene.routes.find((net) => net.id === id)!.points[2];
+      assert.ok(scene.junctions.some((point) => Math.hypot(point[0] - branch[0], point[1] - branch[1]) < 1e-8), `${id} has a connected bus tap`);
+    }
+    const writeBack = scene.routes.find((net) => net.id === "write-data")!;
+    const functions = scene.routes.find((net) => net.id === "functions")!;
+    const crossing: Flat = [writeBack.points[3][0], functions.points[2][1]];
+    assert.ok(!scene.junctions.some((point) => Math.hypot(point[0] - crossing[0], point[1] - crossing[1]) < 1e-8), "instruction bits and register write-back stay electrically separate");
+    const result = scene.routes.find((net) => net.id === "result")!;
+    const store = scene.routes.find((net) => net.id === "store")!;
+    assert.ok(Math.max(...result.points.map((point) => point[1])) - Math.max(...store.points.map((point) => point[1])) >= 10, "result and store-data lanes have visible clearance");
+    const zero = scene.ports.find((pin) => pin.id === "alu-zero")!;
+    const alu = scene.blocks.find((block) => block.id === "alu")!;
+    assert.equal(zero.at[0], alu.x + alu.w / 2);
+    assert.ok(zero.at[1] < scene.ports.find((pin) => pin.id === "alu-out")!.at[1], "Zero leaves the right face above the result output");
+    assert.equal(scene.routes.find((net) => net.id === "zero")!.to, "and-zero");
+  }
 });
