@@ -80,4 +80,69 @@ export function fieldsOf(instruction: Instruction): Field[] {
   fields.push({ id: "opcode", label: "opcode", high: 6, low: 0, destination: "control", description: "The opcode identifies the instruction family and selects this circuit’s data and control paths." });
   return fields;
 }
+export function traceOf(instruction: Instruction, before: Machine) {
+  if (before.registers.length !== 32 || before.registers[0] !== 0 || !before.registers.every((word) => Number.isInteger(word) && word >= 0 && word <= 0xffffffff)) throw new RangeError("Supply 32 unsigned words with x0 = 0.");
+  if (!Number.isInteger(before.pc) || before.pc < 0 || before.pc > 0xffffffff || before.pc % 4 !== 0) throw new RangeError("PC must be four-byte aligned.");
+  if (new Set(before.memory.map((word) => word.address)).size !== before.memory.length || !before.memory.every((word) => word.address >= 0 && word.address <= 0xffffffff && Number.isInteger(word.address) && word.address % 4 === 0 && Number.isInteger(word.value) && word.value >= 0 && word.value <= 0xffffffff)) throw new RangeError("Memory must contain unique aligned addresses and 32-bit values.");
+  const word = encode(instruction);
+  const op = OPERATIONS.find((item) => item.id === instruction.operation)!;
+  const a = before.registers[instruction.rs1];
+  const readB = op.format === "I" ? 0 : before.registers[instruction.rs2];
+  const immediate = op.format === "R" ? null : instruction.immediate;
+  const aluSrc = op.format === "I" || op.format === "S" ? 1 : 0;
+  const b = aluSrc ? instruction.immediate >>> 0 : readB;
+  const branch = instruction.operation === "beq" ? 1 : 0;
+  const aluOp = op.format === "R" ? "10" : branch ? "01" : "00";
+  const funct3 = (word >>> 12) & 7;
+  // Decode the main control request first: immediate bit 30 must not select SUB.
+  const aluControl: AluControl = aluOp === "00" ? "0010" : aluOp === "01" ? "0110" : funct3 === 7 ? "0000" : funct3 === 6 ? "0001" : (word >>> 30) & 1 ? "0110" : "0010";
+  const aluOperation = aluControl === "0000" ? "and" : aluControl === "0001" ? "or" : aluControl === "0110" ? "sub" : "add";
+  const result = aluOperation === "and" ? (a & b) >>> 0 : aluOperation === "or" ? (a | b) >>> 0 : aluOperation === "sub" ? (a - b) >>> 0 : (a + b) >>> 0;
+  const zero = result === 0 ? 1 : 0;
+  const branchTaken = branch === 1 && zero === 1;
+  const sequentialPC = (before.pc + 4) >>> 0;
+  const branchTarget = branch ? (before.pc + instruction.immediate) >>> 0 : null;
+  const nextPC = branchTaken ? branchTarget! : sequentialPC;
+  const memoryRead = instruction.operation === "lw" ? 1 : 0;
+  const memoryWrite = instruction.operation === "sw" ? 1 : 0;
+  const address = memoryRead || memoryWrite ? result : null;
+  const cell = address === null ? undefined : before.memory.find((item) => item.address === address);
+  const fault = address !== null && address % 4 !== 0 ? "Misaligned word access: this teaching environment requires a multiple-of-four address." : address !== null && !cell ? "Unmapped word address: use the editable memory window, 0x00002000–0x0000201C." : branchTaken && nextPC % 4 !== 0 ? "Instruction-address-misaligned: a taken branch in RV32I must target a multiple-of-four address." : null;
+  const readData = memoryRead && cell && !fault ? cell.value : null;
+  const regWrite = memoryWrite || branch ? 0 : 1;
+  const writeData = regWrite ? memoryRead ? readData : result : null;
+  const registers = [...before.registers];
+  if (!fault && regWrite && instruction.rd !== 0 && writeData !== null) registers[instruction.rd] = writeData;
+  const memory = before.memory.map((item) => !fault && memoryWrite && item.address === address ? { ...item, value: readB } : { ...item });
+  const controls = { regWrite, aluSrc, aluOp, memRead: memoryRead, memWrite: memoryWrite, memtoReg: regWrite ? memoryRead ? 0 : 1 : null, branch, pcSrc: branchTaken ? 1 : 0 };
+  return { instruction, format: op.format, word, a, readB, b, immediate, aluOperation, aluControl, result, zero, sequentialPC, branchTarget, branchTaken, nextPC, address, readData, writeData, fault, controls, before, after: { pc: fault ? before.pc : nextPC, registers, memory } satisfies Machine };
+}
+export type Trace = ReturnType<typeof traceOf>;
+export function controlsOf(trace: Trace): Control[] {
+  const c = trace.controls;
+  return [
+    { name: "RegWrite", value: String(c.regWrite), part: "registers", explanation: c.regWrite ? "Capture write-back at the edge; x0 still discards writes." : "No register is written." },
+    { name: "ALUSrc", value: String(c.aluSrc), part: "alu-src", explanation: c.aluSrc ? "Input 1: sign-extended immediate." : "Input 0: second register word." },
+    { name: "ALUOp", value: c.aluOp, part: "alu-control", explanation: c.aluOp === "10" ? "Request R-type funct7/funct3 decoding." : c.aluOp === "01" ? "Request SUB to compare the branch operands." : "Request ADD for an address or immediate sum." },
+    { name: "ALUControl", value: trace.aluControl, part: "alu", explanation: `${trace.aluOperation.toUpperCase()} · 4-bit output from ALU Control to the execution ALU. This circuit's encoding convention.` },
+    { name: "MemRead", value: String(c.memRead), part: "memory", explanation: c.memRead ? "Read one word at the calculated address." : "No data-memory read." },
+    { name: "MemWrite", value: String(c.memWrite), part: "memory", explanation: c.memWrite ? "Store rs2 at the edge." : "No data-memory write." },
+    { name: "MemtoReg", value: c.memtoReg === null ? "—" : String(c.memtoReg), part: "writeback", explanation: c.memtoReg === null ? "Don’t-care: register write disabled." : c.memtoReg === 0 ? "First input 0: memory read data." : "Second input 1: ALU result." },
+    { name: "Branch", value: String(c.branch), part: "branch-and", explanation: c.branch ? "BEQ enables the equality branch." : "Branch selection disabled." },
+    { name: "PCSrc", value: String(c.pcSrc), part: "pc-mux", explanation: c.pcSrc ? "Input 1: PC + branch offset." : "Input 0: PC + 4." },
+  ];
+}
+export function assemblyOf(i: Instruction): string {
+  return i.operation === "lw" ? `lw x${i.rd}, ${i.immediate}(x${i.rs1})` : i.operation === "sw" ? `sw x${i.rs2}, ${i.immediate}(x${i.rs1})` : i.operation === "beq" ? `beq x${i.rs1}, x${i.rs2}, ${i.immediate}` : i.operation === "addi" ? `addi x${i.rd}, x${i.rs1}, ${i.immediate}` : `${i.operation} x${i.rd}, x${i.rs1}, x${i.rs2}`;
+}
+export function explanationOf(t: Trace, stage: number): { title: string; text: string } {
+  const i = t.instruction;
+  if (stage === 0) return { title: "One PC feeds fetch and both address ALUs.", text: `Fetch ${assemblyOf(i)} at ${hex(t.before.pc)}. ALUi adds 4 to give ${hex(t.sequentialPC)}. ALUo also receives the current PC; its branch offset is decoded separately.` };
+  if (stage === 1) return { title: `${t.format}-format fields select the paths.`, text: t.format === "R" ? "Opcode enables register write-back. rs1, rs2 and rd select register ports; funct7/funct3 go directly to ALU Control. No immediate is used." : `${t.format}-format immediate bits are reassembled and sign-extended to ${i.immediate} (${hex(i.immediate)}). ${t.format === "S" || t.format === "B" ? "Bits [11:7] are immediate bits, not a destination register." : "rs1 and rd select the register ports; this instruction has no rs2 field."}` };
+  if (stage === 2) return { title: t.controls.aluSrc ? "The second ALU operand is the immediate." : "Both ALU operands come from registers.", text: `A = x${i.rs1} = ${hex(t.a)}. ALUSrc = ${t.controls.aluSrc} selects B = ${hex(t.b)}${t.controls.aluSrc ? `, the sign-extended ${i.immediate}` : ` from x${i.rs2}`}. ${i.operation === "sw" ? `The separate store-data wire carries x${i.rs2} = ${hex(t.readB)}.` : `ALU Control selects ${t.aluOperation.toUpperCase()}.`}` };
+  if (stage === 3) return { title: t.address !== null ? "The ALU calculates the byte address." : t.controls.branch ? "Subtract to test register equality." : "The ALU produces the result.", text: `${hex(t.a)} ${t.aluOperation.toUpperCase()} ${hex(t.b)} = ${hex(t.result)}. Zero = ${t.zero}. Branch ${t.controls.branch} AND Zero ${t.zero} gives PCSrc ${t.controls.pcSrc}. ${t.controls.branch ? `The target is ${hex(t.before.pc)} + ${i.immediate} = ${hex(t.branchTarget!)}.` : "The next PC is sequential."}` };
+  if (stage === 4) return { title: t.fault ? "The example cannot commit this access." : i.operation === "lw" ? "Read memory, then select MUX input 0." : i.operation === "sw" ? "Prepare the memory write; disable register write." : i.operation === "beq" ? t.branchTaken ? "Equality selects the branch target." : "Inequality selects PC + 4." : "Select ALU write-back on MUX input 1.", text: t.fault ?? (i.operation === "lw" ? `Memory[${hex(t.address!)}] supplies ${hex(t.readData!)} to the first write-back input. MemtoReg = 0 selects it for x${i.rd}.` : i.operation === "sw" ? `Memory[${hex(t.address!)}] will receive ${hex(t.readB)} at the edge. MemWrite = 1; RegWrite = 0. The write-back MUX is unused.` : i.operation === "beq" ? `PCSrc = ${t.controls.pcSrc} selects ${hex(t.nextPC)}. No register or data memory is written.` : `MemtoReg = 1 chooses ${hex(t.result)} on the second input. Memory access is disabled. The value waits at the register-file input.`) };
+  return { title: t.fault ? "State remains unchanged." : "The clock edge captures the chosen state.", text: t.fault ? `${t.fault} The example stops here; trap-handler state is outside this model.` : `PC ← ${hex(t.nextPC)}. ${i.operation === "sw" ? `Memory[${hex(t.address!)}] ← ${hex(t.readB)}.` : !t.controls.regWrite ? "Registers and data memory stay unchanged." : i.rd === 0 ? "x0 discards the write-back word." : `x${i.rd} ← ${hex(t.writeData!)}.`} Replaying starts again from the same before-state.` };
+}
 export const REFERENCE = instructionFor("add");
+export const INITIAL: Machine = { pc: 0x1000, registers: Array.from({ length: 32 }, (_, index) => index === 6 ? 12 : index === 7 ? 7 : index === 8 ? 0x2000 : 0), memory: Array.from({ length: 8 }, (_, index) => ({ address: 0x2000 + index * 4, value: index === 1 ? 42 : 0 })) };
