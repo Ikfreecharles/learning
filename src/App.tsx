@@ -1,5 +1,6 @@
 import { Page } from "./Page";
+import { RiscvStudy } from "./riscv/RiscvStudy";
 
 export function App() {
-  return <Page><h1>RISC-V datapath</h1></Page>;
+  return <Page><RiscvStudy /></Page>;
 }
