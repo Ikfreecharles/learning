@@ -48,7 +48,16 @@ export function PipelineStudy() {
   const [cycle, setCycle] = useState(5);
   const [selected, setSelected] = useState<number | null>(null);
   const [boundary, setBoundary] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => {
+      setCycle(cycle + 1);
+      if (cycle + 1 === cycles.length) setPlaying(false);
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [cycle, playing]);
   useEffect(() => {
     const container = frame.current;
     const header = container?.querySelector<HTMLElement>('[aria-current="step"]');
@@ -59,6 +68,7 @@ export function PipelineStudy() {
   }, [cycle]);
   function inspect(next: number, row: number | null = null, latch = false) {
     setBoundary(latch);
+    setPlaying(false);
     setCycle(next);
     setSelected(row);
   }
@@ -66,6 +76,9 @@ export function PipelineStudy() {
   return <div className="pipeline"><StudyHeader current="pipeline" /><main>
     <header className="pl-intro"><p className="eyebrow">Study 02 / RISC-V pipeline</p><h1>Five instructions in flight.</h1>
     <p>Select a hardware block to inspect its work. Select a vertical pipeline register to follow its data across the next clock edge.</p></header>
+    <div className="pl-toolbar"><button className="pl-play" onClick={() => { if (!playing && cycle === cycles.length) setCycle(1); setBoundary(false); setSelected(null); setPlaying(!playing); }}>{playing ? "Pause" : cycle === cycles.length ? "Replay" : "Play"}</button>
+    <button disabled={cycle === 1} onClick={() => inspect(cycle - 1)}>← Previous</button><button disabled={cycle === cycles.length} onClick={() => inspect(cycle + 1)}>Next →</button>
+    <span>Clock cycle {cycle} of {cycles.length}</span></div>
     <div className="pl-frame" ref={frame}><table aria-label="Five-stage pipeline timing chart"><thead><tr><th scope="col">Instruction</th>{cycles.map(n => <th key={n} scope="col"><button aria-current={cycle === n ? "step" : undefined} aria-label={`Inspect clock cycle ${n}`} onClick={() => inspect(n)}>CC {n}</button></th>)}</tr></thead>
     <tbody>{program.map((i, row) => <tr key={i.rd} data-selected={selected === row || undefined}><th scope="row"><button onClick={() => inspect(Math.max(row + 1, Math.min(cycle, row + stages.length)), row)}>{assembly(i)}</button></th>{cycles.map(n => {
       const index = n - row - 1;

@@ -6,6 +6,11 @@
 .pl-intro { padding: 24px 0 16px; }
 .pl-intro h1 { font: 400 clamp(36px,4vw,54px)/1.1 Georgia,serif; letter-spacing: -.04em; margin: 10px 0; }
 .pl-intro p, .pl-detail p { margin: 0; }
+.pl-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 0; }
+.pl-toolbar button { padding: 7px 12px; border: 1px solid #ccc; }
+.pl-toolbar .pl-play { background: #111; color: white; min-width: 70px; border-color: #111; }
+.pl-toolbar button:disabled { color: #aaa; cursor: default; }
+.pl-toolbar span { margin-left: 8px; }
 .pl-frame { overflow-x: auto; }
 .pl-frame table { width: 100%; min-width: 1000px; table-layout: fixed; border-spacing: 0; }
 .pl-frame th, .pl-frame td { border-bottom: 1px solid #ddd; padding: 0; text-align: center; }
