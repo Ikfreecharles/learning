@@ -1,16 +1,13 @@
 {
   "compilerOptions": {
     "target": "ES2023",
-    "lib": [
-      "ES2023",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
     "strict": true,
     "noEmit": true,
+    "noUncheckedSideEffectImports": true,
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
@@ -19,9 +16,5 @@
     "noUnusedParameters": true,
     "resolveJsonModule": true
   },
-  "include": [
-    "src",
-    "kit/**/*.ts",
-    "kit/**/*.tsx"
-  ]
+  "include": ["src", "kit/**/*.ts", "kit/**/*.tsx"]
 }
