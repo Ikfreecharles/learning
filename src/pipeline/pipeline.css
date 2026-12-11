@@ -1,0 +1,34 @@
+.pipeline { color: #111; font: 13px/1.5 Arial, sans-serif; }
+.pipeline .header-tagline, .pipeline .header-divider { display: none; }
+.pipeline .study-switch { flex-wrap: wrap; }
+.pipeline button { font: inherit; color: inherit; background: white; border: 0; cursor: pointer; }
+.pipeline button:focus-visible { outline: 2px solid #555; outline-offset: -3px; }
+.pl-intro { padding: 24px 0 16px; }
+.pl-intro h1 { font: 400 clamp(36px,4vw,54px)/1.1 Georgia,serif; letter-spacing: -.04em; margin: 10px 0; }
+.pl-intro p, .pl-detail p { margin: 0; }
+.pl-frame { overflow-x: auto; }
+.pl-frame table { width: 100%; min-width: 1000px; table-layout: fixed; border-spacing: 0; }
+.pl-frame th, .pl-frame td { border-bottom: 1px solid #ddd; padding: 0; text-align: center; }
+.pl-frame th:first-child { position: sticky; left: 0; z-index: 3; width: 140px; background: white; text-align: left; }
+.pl-frame th button { width: 100%; padding: 8px 0; }
+.pl-frame tbody th button { text-align: left; }
+.pl-frame td { position: relative; height: 76px; }
+.pl-frame td .pl-unit { display: block; position: relative; padding: 0; width: 100%; height: 74px; background: transparent; }
+.pl-unit svg { display: block; width: 100%; height: 100%; }
+.pl-unit span { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-weight: 600; }
+.pl-unit .iso-line, .pl-shape { stroke: currentColor; stroke-width: 1.4px; vector-effect: non-scaling-stroke; fill: none; }
+.pl-unit .pl-shape { fill: white; }
+.pl-unit .pl-idle { color: #999; }
+.pl-frame .pl-unit[aria-pressed=true] { background: #ddd; color: #111; box-shadow: inset 0 -2px #111; }
+.pl-frame [data-current] { background: #eee; }
+.pl-frame [data-selected] th:first-child, .pl-detail li[data-selected] { box-shadow: inset 3px 0 #111; padding-left: 9px; }
+.pl-frame button[aria-current], .pl-frame button[aria-pressed=true] { background: #111; color: white; }
+.pl-frame td button:hover, .pl-frame th button:hover { box-shadow: inset 0 -2px currentColor; }
+.pl-detail { padding: 18px 0 0; }
+.pl-detail h2 { font: 400 28px Georgia,serif; margin: 0 0 3px; }
+.pl-detail ul { padding: 0; list-style: none; }
+.pl-detail li { display: grid; grid-template-columns: 42px 140px 1fr; gap: 10px; padding: 7px 4px; border-top: 1px solid #ddd; }
+.pl-detail li[data-selected] { background: #f4f4f4; }
+.pl-note { max-width: 90ch; color: #555; padding-bottom: 24px; }
+
+@media(max-width:520px) { .pl-detail li { grid-template-columns: 40px 1fr; } .pl-detail li span:last-child { grid-column: 2; } }

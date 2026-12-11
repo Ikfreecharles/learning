@@ -130,6 +130,6 @@ export function RiscvStudy() {
         <div className="rv-register-grid">{state.registers.map((word, index) => <button type="button" key={index} aria-pressed={register === index} data-destination={index === instruction.rd && trace.controls.regWrite && stage === 5 && !trace.fault ? "" : undefined} onClick={() => setRegister(index)}><span>x{index}<small>{index === 0 ? "zero" : index === instruction.rd && trace.controls.regWrite ? "rd" : index === instruction.rs1 ? "rs1" : index === instruction.rs2 && trace.format !== "I" ? "rs2" : ""}</small></span><code>{hex(word)}</code></button>)}</div>
         <div className="rv-register-edit"><label htmlFor="rv-register-word">Edit pre-edge x{register}</label><input id="rv-register-word" name="rv-register-word" value={drafts[register]} disabled={register === 0} aria-invalid={parseWord(drafts[register]) === null} spellCheck={false} onChange={(event) => editWord(register, event.target.value)} /><span>{register === 0 ? "Hardwired zero · writes discarded" : `Pre-edge: ${hex(machine.registers[register])} · signed ${machine.registers[register] | 0}`}</span></div>
       </section>
-    </main><footer className="rv-footer"><span>ANATOMY / STUDY 01</span></footer>
+    </main><footer className="rv-footer"><span>ANATOMY / STUDY 01</span><a href="#pipeline">Explore the pipeline ↗</a></footer>
   </div>;
 }

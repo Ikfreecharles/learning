@@ -1,4 +1,4 @@
-export function StudyHeader({ current }: { current: "riscv" }) {
+export function StudyHeader({ current }: { current: "riscv" | "pipeline" }) {
   return (
     <header className="site-header">
       <a className="wordmark" href={`#${current}`} aria-label="Anatomy">
@@ -9,6 +9,7 @@ export function StudyHeader({ current }: { current: "riscv" }) {
       <span className="header-tagline">A closer look at ordinary things.</span>
       <nav className="study-switch" aria-label="Object studies">
         <a href="#riscv" aria-current={current === "riscv" ? "page" : undefined}><span>01</span> RISC-V</a>
+        <a href="#pipeline" aria-current={current === "pipeline" ? "page" : undefined}><span>02</span> Pipeline</a>
       </nav>
     </header>
   );
