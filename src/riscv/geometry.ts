@@ -1,30 +1,14 @@
 import {
   extrude,
-  iso,
   pathOf,
   type Flat,
-  type Plane,
-  type Projection,
   type SolidPaths,
 } from "../../kit/iso-kit.ts";
 import type { PartId, Trace } from "./model.ts";
 import { routeGrid } from "./routing.ts";
-export const P: Projection = {
-  origin: [0, 0],
-  scale: 1,
-  azimuth: 45,
-  elevation: 30,
-};
-const ex = iso([1, 0, 0], P);
-const ey = iso([0, 1, 0], P);
-const determinant = ex[0] * ey[1] - ey[0] * ex[1];
-export function planeAt([x, y]: Flat, z: number): Plane {
-  const lifted = y - iso([0, 0, z], P)[1];
-  return [
-    (x * ey[1] - ey[0] * lifted) / determinant,
-    (ex[0] * lifted - x * ex[1]) / determinant,
-  ];
-}
+import { extrudeBlock, P, planeAt } from "../datapathArt.ts";
+export { P, planeAt };
+
 export interface Block {
   id: PartId;
   x: number;
@@ -935,13 +919,7 @@ export function createScene(frameWidth: number): Scene {
     return {
       block,
       ring,
-      paths: extrude(
-        ring.map((point) => planeAt(point, 5)),
-        2,
-        3,
-        P,
-        { convex: shape !== "alu" },
-      ),
+      paths: extrudeBlock(ring, shape !== "alu"),
     };
   });
   const ports = BASE_PORTS.map((pin): Port => {
