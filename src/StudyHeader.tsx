@@ -1,15 +1,37 @@
-export function StudyHeader({ current }: { current: "riscv" | "pipeline" }) {
+export function StudyHeader({
+  current,
+}: {
+  current: "riscv" | "pipeline" | "pipelined";
+}) {
   return (
     <header className="site-header">
       <a className="wordmark" href={`#${current}`} aria-label="Anatomy">
-        <svg viewBox="0 0 28 30" aria-hidden="true"><path d="m3 8 11-5 11 5-11 5ZM3 14l11 5 11-5M3 20l11 5 11-5" /></svg>
+        <svg viewBox="0 0 28 30" aria-hidden="true">
+          <path d="m3 8 11-5 11 5-11 5ZM3 14l11 5 11-5M3 20l11 5 11-5" />
+        </svg>
         ANATOMY
       </a>
       <span className="header-divider" aria-hidden="true" />
       <span className="header-tagline">A closer look at ordinary things.</span>
       <nav className="study-switch" aria-label="Object studies">
-        <a href="#riscv" aria-current={current === "riscv" ? "page" : undefined}><span>01</span> RISC-V</a>
-        <a href="#pipeline" aria-current={current === "pipeline" ? "page" : undefined}><span>02</span> Pipeline</a>
+        <a
+          href="#riscv"
+          aria-current={current === "riscv" ? "page" : undefined}
+        >
+          <span>01</span> RISC-V
+        </a>
+        <a
+          href="#pipeline"
+          aria-current={current === "pipeline" ? "page" : undefined}
+        >
+          <span>02</span> Pipeline
+        </a>
+        <a
+          href="#pipelined"
+          aria-current={current === "pipelined" ? "page" : undefined}
+        >
+          <span>03</span> Pipelined datapath
+        </a>
       </nav>
     </header>
   );

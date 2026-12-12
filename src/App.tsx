@@ -2,11 +2,23 @@ import { lazy, Suspense, useEffect, useSyncExternalStore } from "react";
 import { PipelineStudy } from "./pipeline/PipelineStudy";
 import { Page } from "./Page";
 
-const RiscvStudy = lazy(() => import("./riscv/RiscvStudy").then(m => ({ default: m.RiscvStudy })));
+const PipelinedStudy = lazy(() =>
+  import("./pipelined/Study").then((m) => ({ default: m.PipelinedStudy })),
+);
+const RiscvStudy = lazy(() =>
+  import("./riscv/RiscvStudy").then((m) => ({ default: m.RiscvStudy })),
+);
 
 const studies = {
-  riscv: { title: "A simplified single-cycle RISC-V datapath", component: RiscvStudy },
+  riscv: {
+    title: "A simplified single-cycle RISC-V datapath",
+    component: RiscvStudy,
+  },
   pipeline: { title: "Five instructions in flight", component: PipelineStudy },
+  pipelined: {
+    title: "A simplified five-stage, single-issue RISC-V pipeline",
+    component: PipelinedStudy,
+  },
 };
 
 function subscribe(changed: () => void) {
@@ -15,12 +27,25 @@ function subscribe(changed: () => void) {
 }
 
 export function App() {
-  const hash = useSyncExternalStore(subscribe, () => window.location.hash, () => "#riscv");
+  const hash = useSyncExternalStore(
+    subscribe,
+    () => window.location.hash,
+    () => "#riscv",
+  );
   const route = hash.slice(1);
-  const study = route === "pipeline" ? studies[route] : studies.riscv;
+  const study =
+    route === "pipeline" || route === "pipelined"
+      ? studies[route]
+      : studies.riscv;
   const Study = study.component;
   useEffect(() => {
     document.title = study.title + " — Anatomy";
   }, [study]);
-  return <Page><Suspense fallback={<p>Loading study…</p>}><Study /></Suspense></Page>;
+  return (
+    <Page>
+      <Suspense fallback={<p>Loading study…</p>}>
+        <Study />
+      </Suspense>
+    </Page>
+  );
 }
