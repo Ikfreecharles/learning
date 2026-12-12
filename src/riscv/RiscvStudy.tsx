@@ -176,7 +176,7 @@ export function RiscvStudy() {
             <p className="eyebrow">
               <span /> STUDY 01 / RISC-V DATAPATH
             </p>
-            <h1 id="rv-title">One instruction. Every connection.</h1>
+            <h1 id="rv-title">A simplified single-cycle RISC-V datapath.</h1>
           </div>
           <div className="rv-editor">
             <div className="rv-section-heading">
@@ -411,7 +411,7 @@ export function RiscvStudy() {
             <figure className="drawing-plate iso-plate rv-plate">
               <div className="rv-plate-top">
                 <span>FIG. 01 · {assembly}</span>
-                <span>Complete datapath</span>
+                <span>Single-cycle datapath</span>
               </div>
               <div ref={diagramFrame} className="rv-art-frame">
                 <Datapath

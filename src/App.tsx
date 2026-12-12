@@ -5,7 +5,7 @@ import { Page } from "./Page";
 const RiscvStudy = lazy(() => import("./riscv/RiscvStudy").then(m => ({ default: m.RiscvStudy })));
 
 const studies = {
-  riscv: { title: "One instruction. Every connection.", component: RiscvStudy },
+  riscv: { title: "A simplified single-cycle RISC-V datapath", component: RiscvStudy },
   pipeline: { title: "Five instructions in flight", component: PipelineStudy },
 };
 
