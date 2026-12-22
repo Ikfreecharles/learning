@@ -8,8 +8,12 @@ const PipelinedStudy = lazy(() =>
 const RiscvStudy = lazy(() =>
   import("./riscv/RiscvStudy").then((m) => ({ default: m.RiscvStudy })),
 );
+const FetchStudy = lazy(() =>
+  import("./fetch/Study").then((m) => ({ default: m.FetchStudy })),
+);
 
 const studies = {
+  fetch: { title: "From the PC to the instruction", component: FetchStudy },
   riscv: {
     title: "A simplified single-cycle RISC-V datapath",
     component: RiscvStudy,
@@ -34,7 +38,7 @@ export function App() {
   );
   const route = hash.slice(1);
   const study =
-    route === "pipeline" || route === "pipelined"
+    route === "pipeline" || route === "pipelined" || route === "fetch"
       ? studies[route]
       : studies.riscv;
   const Study = study.component;

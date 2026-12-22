@@ -1,3 +1,99 @@
+.im-study {
+  color: #141414;
+}
+.im-study .study-switch {
+  flex-wrap: wrap;
+}
+.im-study .header-divider,
+.im-study .header-tagline {
+  display: none;
+}
+.im-header,
+.im-toolbar,
+.im-study form,
+.im-results,
+.im-study footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.im-header {
+  justify-content: space-between;
+  padding: 2rem 0;
+  align-items: end;
+}
+.im-header .eyebrow {
+  margin-bottom: 1rem;
+  color: #555;
+}
+.im-header h1 {
+  font-size: clamp(2.2rem, calc(0.85rem + 2.45vw), 3.25rem);
+}
+.im-study form {
+  align-items: end;
+}
+.im-study form label {
+  display: grid;
+  gap: 0.6rem;
+}
+.im-study :is(button, input, select) {
+  color: inherit;
+  background: white;
+  padding: 0 0.9rem;
+  height: 3.3rem;
+  border: 1px solid #bbb;
+  border-radius: 0;
+}
+.im-study input {
+  width: 14ch;
+}
+.im-study button:enabled:hover {
+  background: #eee;
+}
+.im-study .im-play,
+.im-study .im-play:enabled:hover {
+  background: #111;
+  color: white;
+  border-color: #111;
+  min-width: 8rem;
+}
+.im-toolbar {
+  padding: 1.2rem 0;
+  border-top: 1px solid #ddd;
+}
+.im-toolbar select {
+  margin: 0 0.7rem;
+  max-width: 62vw;
+}
+.im-results {
+  margin-left: auto;
+  gap: 2.4rem;
+}
+.im-results b {
+  display: inline-block;
+  min-width: 4ch;
+}
+.im-explanation {
+  display: grid;
+  grid-template-columns: minmax(24rem, 32%) 1fr;
+  gap: 1.4rem;
+  align-items: center;
+  background: #f5f5f5;
+  padding: 1.1rem 1.6rem;
+  min-height: 6rem;
+  border: 1px solid #ddd;
+}
+.im-explanation h2 {
+  font-size: 1.65rem;
+  font-weight: 500;
+  margin: 0;
+  letter-spacing: -0.08em;
+}
+.im-explanation p {
+  margin: 0;
+  font-size: 1.12rem;
+}
 .im-canvas {
   overflow-x: auto;
   border: 1px solid #ddd;
@@ -62,4 +158,104 @@
 .im-canvas .live path {
   stroke: black;
   marker-end: url(#im-active);
+}
+.im-study footer {
+  padding: 1.2rem 0;
+  color: #555;
+  gap: 2rem;
+}
+.im-study footer span:first-child {
+  margin-right: auto;
+}
+.im-study footer i {
+  display: inline-block;
+  vertical-align: middle;
+  width: 2.6rem;
+  border-top: 1px solid black;
+}
+.im-study footer .dashed {
+  border-top-style: dashed;
+}
+.im-study footer .idle {
+  border-color: #aaa;
+}
+.im-study details {
+  border-top: 1px solid #ddd;
+  padding: 1.5rem 0 3rem;
+}
+.im-study details p {
+  max-width: 100ch;
+}
+.im-study summary {
+  cursor: pointer;
+}
+.im-study details a {
+  color: inherit;
+}
+@media (max-width: 740px) {
+  .im-explanation {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+  .im-results {
+    margin-left: 0;
+  }
+}
+.im-study footer {
+  border-inline: 1px solid #ddd;
+  padding-inline: 1.6rem;
+  gap: 1.5rem;
+}
+.im-study footer i:is(.hardware, .stored, .bits) {
+  width: 2.1rem;
+  height: 1.3rem;
+  margin-right: 0.6rem;
+}
+.im-study footer .hardware {
+  border: 1px solid #333;
+  background: #fafafa;
+  box-shadow: 0 2px #ddd, 0 3px #333;
+}
+.im-study footer .bits {
+  border: 1px dashed #555;
+  background: white;
+}
+.im-study footer .stored {
+  background: #e5e5e5;
+  border: 0;
+}
+.im-canvas .bit-field {
+  fill: white;
+  stroke: #777;
+  stroke-dasharray: 4 3;
+}
+.im-canvas .current .bit-field {
+  stroke: #111;
+}
+.im-canvas .contents {
+  fill: #ededed;
+  stroke: none;
+}
+.im-canvas .current .selected-cell {
+  fill: #d0d0d0;
+}
+.im-canvas .compare > path {
+  stroke: #111;
+}
+.im-canvas {
+  border-top: 1px solid #eee;
+}
+.im-study details {
+  border-top: 0;
+}
+.im-canvas .chosen .chip {
+  --anatomy-top: #111;
+  --anatomy-mid: #111;
+  --anatomy-lo: #555;
+}
+.im-canvas .chosen text {
+  fill: white;
+}
+.im-canvas .name text {
+  font-weight: 600;
 }

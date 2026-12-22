@@ -1,7 +1,7 @@
 export function StudyHeader({
   current,
 }: {
-  current: "riscv" | "pipeline" | "pipelined";
+  current: "riscv" | "pipeline" | "pipelined" | "fetch";
 }) {
   return (
     <header className="site-header">
@@ -31,6 +31,9 @@ export function StudyHeader({
           aria-current={current === "pipelined" ? "page" : undefined}
         >
           <span>03</span> Pipelined datapath
+        </a>
+        <a href="#fetch" aria-current={current === "fetch" ? "page" : undefined}>
+          <span>04</span> Instruction memory
         </a>
       </nav>
     </header>
