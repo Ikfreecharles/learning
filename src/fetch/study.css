@@ -1,0 +1,65 @@
+.im-canvas {
+  overflow-x: auto;
+  border: 1px solid #ddd;
+  border-top: 0;
+}
+.im-canvas svg {
+  width: 100%;
+  min-width: 108rem;
+  margin: auto;
+}
+.im-canvas text {
+  font-size: 1.24rem;
+  fill: #333;
+  letter-spacing: -0.04em;
+}
+.im-canvas .name,
+.im-canvas .fault {
+  font-size: 1.38rem;
+  font-weight: 600;
+  fill: #111;
+}
+.im-canvas .region,
+.im-canvas .quiet {
+  fill: #737373;
+}
+.im-canvas .junction {
+  fill: #111;
+  stroke: none;
+}
+.im-canvas :is(rect, path, circle):where(:not(.iso-solid > path)) {
+  stroke: #aaa;
+  fill: none;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.im-canvas .chip {
+  --anatomy-weight: 0.7px;
+  --anatomy-paper: #ddd;
+  --anatomy-top: #fafafa;
+  --anatomy-shade-0: #ccc;
+  --anatomy-shade-1: #ddd;
+  --anatomy-shade-2: #eee;
+  --anatomy-shade-3: #f3f3f3;
+  --anatomy-mid: #333;
+  --anatomy-lo: #999;
+}
+.im-canvas .current .chip {
+  --anatomy-top: #e7e7e7;
+  --anatomy-mid: #000;
+}
+.im-canvas .selected-cell {
+  fill: #d7d7d7;
+  stroke: none;
+}
+.im-canvas .wire path {
+  marker-end: url(#im-idle);
+  stroke: #aaa;
+}
+.im-canvas .wire [data-dashed] {
+  stroke-dasharray: 4 3;
+}
+.im-canvas .live path {
+  stroke: black;
+  marker-end: url(#im-active);
+}
