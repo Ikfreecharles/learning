@@ -75,3 +75,47 @@ export function decode(word: number) {
     significand, decimal, digits: bits(word, 32), hex: hex(word) };
 }
 export type Word = ReturnType<typeof decode>;
+
+export function calculate(op: Operation, a: Word, b: Word) {
+  const add = op === "FADD.S" || op === "FSUB.S";
+  const multiply = op === "FMUL.S";
+  const bSign = b.sign ^ Number(op === "FSUB.S");
+  const opposite = a.sign !== bSign;
+  if (a.special || b.special || (op === "FDIV.S" && b.zero)) {
+    const x = Number(a.decimal), y = Number(b.decimal);
+    const value = op === "FADD.S" ? x + y : op === "FSUB.S" ? x - y : multiply ? x * y : x / y;
+    view.setFloat32(0, value);
+    return { result: decode(Number.isNaN(value) ? nan : view.getUint32(0)), work: null };
+  }
+
+  // Express both significands with a shared denominator before adding.
+  const base = add ? Math.max(a.exponent, b.exponent) :
+    multiply ? a.exponent + b.exponent : a.exponent - b.exponent;
+  const delta = Math.abs(a.exponent - b.exponent);
+  let n: bigint, d: bigint, negative: boolean;
+  if (add) {
+    const low = Math.min(a.exponent, b.exponent);
+    const first = a.mantissa << BigInt(a.exponent - low);
+    const second = b.mantissa << BigInt(b.exponent - low);
+    const sum = (a.sign ? -first : first) + (bSign ? -second : second);
+    negative = sum < 0n || (sum === 0n && !!a.sign && !!bSign);
+    n = sum < 0n ? -sum : sum;
+    d = 1n << BigInt(23 + delta);
+  } else {
+    n = multiply ? a.mantissa * b.mantissa : a.mantissa;
+    d = multiply ? 1n << 46n : b.mantissa;
+    negative = opposite;
+  }
+  const rounded = encode(n << BigInt(Math.max(0, base)), d << BigInt(Math.max(0, -base)), negative);
+  const shift = n ? rounded.exponent - base : 0;
+  return {
+    result: decode(rounded.word),
+    work: {
+      add, base, delta, negative, shift, rounded, zero: !n,
+      first: binary(a.mantissa, 1n, -23 + (add ? a.exponent - base : 0)),
+      second: binary(b.mantissa, 1n, -23 + (add ? b.exponent - base : 0)),
+      raw: binary(n, d),
+      normalized: binary(n, d, -shift),
+    },
+  };
+}
