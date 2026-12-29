@@ -1,7 +1,7 @@
 export function StudyHeader({
   current,
 }: {
-  current: "riscv" | "pipeline" | "pipelined" | "fetch" | "floating" | "alu" | "alu32";
+  current: "riscv" | "pipeline" | "pipelined" | "fetch" | "floating" | "alu" | "alu32" | "registers";
 }) {
   return (
     <header className="site-header">
@@ -43,6 +43,9 @@ export function StudyHeader({
         </a>
         <a href="#alu32" aria-current={current === "alu32" ? "page" : undefined}>
           <span>07</span> 32-bit ALU
+        </a>
+        <a href="#registers" aria-current={current === "registers" ? "page" : undefined}>
+          <span>08</span> Register file
         </a>
       </nav>
     </header>
