@@ -1,0 +1,156 @@
+.alu-study {
+  color: #141414;
+  font-size: 1.15rem;
+}
+.alu-study .study-switch { flex-wrap: wrap; }
+.alu-study .header-divider, .alu-study .header-tagline { display: none; }
+.alu-intro { padding: 2rem 0; }
+.alu-intro .eyebrow { margin-bottom: 1rem; color: #555; }
+.alu-intro h1 {
+  font-size: clamp(2.2rem, 0.8rem + 2.25vw, 3.25rem);
+  letter-spacing: -0.08em;
+}
+.alu-intro p:last-child { margin: 1.2rem 0 0; color: #555; }
+.alu-toolbar, .alu-toolbar div, .alu-toolbar output, .alu-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.2rem 1.6rem;
+}
+.alu-toolbar {
+  padding: 1.4rem;
+  background: #f6f6f6;
+  border: 1px solid var(--rule);
+}
+.alu-toolbar div { gap: 0.6rem; }
+.alu-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  min-height: 3.5rem;
+  padding: 0 1rem;
+  color: #111;
+  border: 1px solid #bbb;
+  background: white;
+}
+.alu-toolbar button:disabled { opacity: 0.68; cursor: default; }
+.alu-toolbar button:enabled:hover { border-color: #111; }
+.alu-toolbar button[aria-pressed="true"] {
+  color: white;
+  border-color: #111;
+  background: #111;
+}
+.alu-toolbar button span { opacity: 0.75; }
+.alu-toolbar output { margin-left: auto; }
+.alu-toolbar output b {
+  font-size: 1.6rem;
+  margin-left: 0.4rem;
+}
+.alu-toolbar .alu-reset { border: 0; background: none; text-decoration: underline; }
+.alu-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0 3rem;
+}
+.alu-figure {
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-top: 0;
+}
+.alu-notes { flex: 1; min-width: 0; }
+.alu-circuit {
+  width: 100%;
+  fill: #111;
+  font-size: 1.65rem;
+  letter-spacing: -0.04em;
+  --anatomy-weight: 0.8px;
+  --anatomy-mid: #222;
+  --anatomy-lo: #888;
+  --anatomy-top: #f8f8f8;
+  --anatomy-paper: #ddd;
+  --anatomy-shade-0: #ccc;
+  --anatomy-shade-1: #ddd;
+  --anatomy-shade-2: #eee;
+  --anatomy-shade-3: #f3f3f3;
+}
+.alu-circuit path, .alu-circuit rect { vector-effect: non-scaling-stroke; }
+.alu-enclosure { fill: none; stroke: #555; stroke-width: 1px; }
+.alu-boundary {
+  fill: none;
+  stroke: #aaa;
+  stroke-width: 1px;
+  stroke-dasharray: 4 5;
+}
+.alu-inverter { fill: white; stroke: var(--anatomy-mid); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.alu-caption { font-size: 1.4rem; fill: #666; }
+.alu-wire, .alu-arc {
+  stroke: #111;
+  stroke-width: 1px;
+  fill: none;
+}
+.alu-muted {
+  --anatomy-mid: #bbb;
+  --anatomy-lo: #ccc;
+  fill: #888;
+}
+.alu-wire.alu-muted { stroke: #bcbcbc; fill: none; }
+.alu-selected { font-weight: 700; }
+.alu-port rect { fill: #f6f6f6; stroke: #bbb; }
+.alu-legend { gap: 1.1rem; padding: 2rem 0; color: #555; font-size: 1.04rem; }
+.alu-legend span { display: flex; align-items: center; gap: 0.7rem; }
+.alu-legend span::before { content: ""; width: 2rem; border-top: 1px solid #111; }
+.alu-legend span:nth-child(2)::before { border-top-style: dashed; }
+.alu-legend span:nth-child(3)::before { border-color: #bbb; }
+.alu-legend span:last-child::before {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 0;
+  border-radius: 50%;
+  background: #111;
+}
+.alu-notes section {
+  border-top: 1px solid var(--rule);
+  padding: 1.8rem 0;
+}
+.alu-notes h2 { font-size: 1.8rem; font-weight: 500; margin: 0; letter-spacing: -0.06em; }
+.alu-equation { font-size: 1.25rem; margin: 1.2rem 0 0; }
+.alu-equation span { white-space: nowrap; }
+.alu-notes section p:not(.alu-equation) { color: #555; margin: 1.2rem 0 0; max-width: 64ch; }
+@media (min-width: 961px) {
+  .alu-study {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100dvh;
+    padding-bottom: 1.6rem;
+  }
+  .alu-study main {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+  }
+  .alu-layout { container-type: size; }
+  /* Leave room for the original header and toolbar above the schematic. */
+  .alu-figure { flex: 0 0 min(64%, 104rem, calc(100cqh * 1336 / 882)); }
+}
+@media (max-width: 1250px), (max-height: 740px) {
+  .alu-toolbar { padding: 1rem; gap: 1rem; }
+  .alu-toolbar button { padding: 0 0.6rem; gap: 0.5rem; }
+  .alu-toolbar output { gap: 1rem; }
+  .alu-legend, .alu-notes section { padding: 1.2rem 0; }
+  .alu-equation, .alu-notes section p:not(.alu-equation) { margin-top: 0.8rem; }
+}
+@media (max-width: 1240px) {
+  .alu-legend { display: grid; grid-template-columns: auto auto; }
+}
+@media (max-width: 960px) {
+  .alu-layout { display: block; }
+  .alu-figure, .alu-notes { max-width: 72rem; margin: auto; }
+  .alu-legend { display: flex; }
+  .alu-toolbar output { margin-left: 0; }
+  .alu-toolbar .alu-reset { margin-left: auto; }
+}
+@media (max-width: 680px) {
+  .alu-toolbar div { width: 100%; }
+  .alu-toolbar button { flex: auto; gap: 0.6rem; padding: 0 0.6rem; }
+  .alu-toolbar { gap: 1rem; }
+}

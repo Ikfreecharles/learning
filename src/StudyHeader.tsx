@@ -1,7 +1,7 @@
 export function StudyHeader({
   current,
 }: {
-  current: "riscv" | "pipeline" | "pipelined" | "fetch" | "floating";
+  current: "riscv" | "pipeline" | "pipelined" | "fetch" | "floating" | "alu";
 }) {
   return (
     <header className="site-header">
@@ -37,6 +37,9 @@ export function StudyHeader({
         </a>
         <a href="#floating" aria-current={current === "floating" ? "page" : undefined}>
           <span>05</span> Floating point
+        </a>
+        <a href="#alu" aria-current={current === "alu" ? "page" : undefined}>
+          <span>06</span> 1-bit ALU
         </a>
       </nav>
     </header>

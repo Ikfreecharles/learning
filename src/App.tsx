@@ -12,8 +12,10 @@ const FetchStudy = lazy(() =>
   import("./fetch/Study").then((m) => ({ default: m.FetchStudy })),
 );
 const FloatingStudy = lazy(() => import("./floating/Study"));
+const AluStudy = lazy(() => import("./alu/Study"));
 
 const studies = {
+  alu: { title: "Inside a 1-bit ALU", component: AluStudy },
   floating: { title: "Floating-point representation and arithmetic", component: FloatingStudy },
   fetch: { title: "From the PC to the instruction", component: FetchStudy },
   riscv: {
@@ -40,7 +42,8 @@ export function App() {
   );
   const route = hash.slice(1);
   const study =
-    route === "pipeline" || route === "pipelined" || route === "fetch" || route === "floating"
+    route === "pipeline" || route === "pipelined" || route === "fetch" ||
+    route === "floating" || route === "alu"
       ? studies[route]
       : studies.riscv;
   const Study = study.component;
