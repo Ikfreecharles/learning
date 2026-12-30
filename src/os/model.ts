@@ -202,3 +202,88 @@ export function simulate(config: Settings, policy: Policy) {
     response: metrics.reduce((sum, p) => sum + p.response, 0) / jobs.length,
   };
 }
+
+export type Phase = "dispatch" | "restore" | "user" | "fault" | "timer" | "syscall" | "exit" | "save" | "wake" | "idle" | "done";
+export type Context = { pc: string; sp: string; a0: number; t0: number };
+export type Frame = {
+  tick: Tick;
+  phase: Phase;
+  title: string;
+  detail: string;
+  owner: Process | null;
+  saved: Context[];
+  live: Context | null;
+};
+
+// A small visible subset of a synthetic user context. Each compute tick
+// advances a four-byte instruction and updates two working registers.
+export function context(p: Process): Context {
+  const pid = Number(p.id.slice(1));
+  return {
+    pc: "0x" + (pid * 4096 + 4 * p.used).toString(16).toUpperCase(),
+    sp: "0x" + (0xf000 - pid * 1024).toString(16).toUpperCase(),
+    a0: pid * 10 + p.used, t0: p.used * pid,
+  };
+}
+
+// Expand the Round Robin boundaries into kernel steps. They consume no
+// simulated time, so arrival, CPU and completion times match both views.
+export function execution(ticks: Tick[]) {
+  const frames: Frame[] = [];
+  let saved = ticks[0].processes.map(context);
+  let demonstrated = false;
+  for (const tick of ticks) {
+    const { running, time, reason } = tick;
+    const before = ticks[time - 1];
+    const previous = before?.running;
+    const outgoing = previous ? tick.processes.find(p => p.id === previous.id)! : null;
+    const waiting = tick.processes.filter(p => p.state === "Ready").map(p => p.id);
+    const next = running?.id;
+    const switched = !previous || reason !== null;
+    const woke = before?.processes.filter(p => p.state === "Blocked" && p.wake === time) ?? [];
+    const boundary = { ...tick, running: switched ? null : running,
+      ready: switched && running ? [running, ...tick.ready] : tick.ready,
+      processes: tick.processes.map(p => switched && p.id === next ? { ...p, state: "Ready" as const } : p),
+    };
+    if (outgoing && reason) {
+      const trap = reason === "io" ? "syscall" : reason === "exit" ? "exit" : "timer";
+      const [title, detail] = {
+        timer: ["Timer interrupt", `The timer interrupts ${outgoing.id} without its cooperation. Hardware enters kernel mode at the registered handler. The OS can now take back the CPU.`],
+        syscall: ["System call · read", `${outgoing.id} requests I/O through a trap. The kernel checks the request, starts the device and blocks the caller until t = ${outgoing.wake}.`],
+        exit: ["System call · exit", `${outgoing.id} has finished. The kernel retires its context and keeps the final values here for inspection.`],
+      }[trap];
+      const live = context(outgoing);
+      frames.push({ tick: boundary, owner: outgoing, phase: trap, title, detail, saved, live });
+      saved = saved.map((c, i) => tick.processes[i].id === outgoing.id ? live : c);
+      if (trap !== "exit") frames.push({ tick: boundary, owner: outgoing, phase: "save", saved, live,
+        title: `Save ${outgoing.id}`, detail: `The kernel saves the interrupted registers in ${outgoing.id}’s process record. Its next PC is ${live.pc}. Its state is now ${outgoing.state}.` });
+    }
+    if (woke.length) frames.push({ tick: boundary, owner: switched ? null : running, saved,
+      phase: "wake", live: !switched && running ? context(running) : null,
+      title: "I/O completion interrupt",
+      detail: `The device signals completion. The handler makes ${woke.map(p => p.id).join(" and ")} ready again. ${switched ? "The scheduler can choose a ready process." : "The current process can finish its slice."}` });
+    if (running) {
+      const live = context(running);
+      if (switched) {
+        frames.push({ tick: boundary, phase: "dispatch", title: `Dispatch ${next}`, saved, live: null, owner: running,
+          detail: `Round Robin takes ${next} from the head of the ready queue. ${waiting.length ? waiting.join(", ") + " will wait." : "No other process is ready."}` });
+        frames.push({ tick, phase: "restore", saved, live: saved[tick.processes.indexOf(running)], owner: running,
+          title: `Restore ${next}`, detail: `The OS loads ${next}’s saved registers. Return from trap switches to user mode at ${live.pc}.` });
+      }
+      if (!demonstrated) {
+        frames.push({ tick, phase: "fault", owner: running, saved, live,
+          title: "Restricted operation",
+          detail: `${next} tries to disable the timer. User mode forbids this write. A fault transfers control to the kernel, which rejects the write and skips the attempt in this demonstration.` });
+        demonstrated = true;
+      }
+      const arrivals = tick.processes.filter(p => p.arrival === time).map(p => p.id);
+      frames.push({ tick, phase: "user", saved, owner: running, live,
+        title: `${next} runs directly`,
+        detail: `${arrivals.length ? arrivals.join(", ") + " arrived at this tick. " : ""}The CPU executes ${next}’s code in user mode for [${time}, ${time + 1}). The live registers advance while its saved copy stays fixed.` });
+    } else {
+      const done = time === ticks.length - 1;
+      frames.push({ tick, phase: done ? "done" : "idle", title: done ? "All processes finished" : "CPU idle", detail: tick.decision, owner: null, live: null, saved });
+    }
+  }
+  return frames;
+}

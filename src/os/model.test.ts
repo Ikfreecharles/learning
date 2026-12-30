@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { defaults, policies, randomArrivals, simulate } from "./model.ts";
+import { defaults, execution, policies, randomArrivals, simulate } from "./model.ts";
 
 test("every policy gives one CPU to ready processes and accounts for all service and I/O", () => {
   for (const policy of policies) {
@@ -78,4 +78,18 @@ test("lottery is reproducible and only runnable tickets can win", () => {
     assert.equal(draw.total, ready.reduce((sum, p) => sum + p.tickets, running.tickets));
     assert.equal(draw.ranges.find(r => r.start <= draw.ticket && draw.ticket <= r.end)?.id, running.id);
   }
+});
+
+test("kernel steps preserve the RR clock and restore the saved user registers", () => {
+  const ticks = simulate(defaults, "Round Robin").ticks;
+  const frames = execution(ticks);
+  assert.equal(frames.filter(f => f.phase === "user").length, 27);
+  assert.equal(frames.at(-1)?.tick.time, ticks.length - 1);
+  const event = frames.findIndex(f => f.phase === "timer");
+  assert.deepEqual(frames.slice(event, event + 4).map(f => f.phase), ["timer", "save", "dispatch", "restore"]);
+  assert.equal(frames[event].saved[0].pc, "0x1000");
+  assert.equal(frames[event + 1].saved[0].pc, "0x100C");
+  const resume = frames.find(f => f.phase === "restore" && f.owner?.id === "P1" && f.tick.time > 0);
+  assert.deepEqual(resume?.live, frames[event].live);
+  for (const phase of ["fault", "syscall", "wake", "idle", "done"]) assert.ok(frames.some(f => f.phase === phase));
 });
