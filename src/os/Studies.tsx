@@ -5,6 +5,7 @@ import { useExperiment } from "./Shared";
 const VirtualStudy = lazy(() => import("./VirtualStudy"));
 const SchedulingStudy = lazy(() => import("./SchedulingStudy"));
 const MemoryStudy = lazy(() => import("./MemoryStudy"));
+const FreeSpaceStudy = lazy(() => import("./FreeSpaceStudy"));
 
 export const osStudies = [
   {
@@ -20,6 +21,7 @@ export const osStudies = [
     title: "Memory virtualization",
     tabs: [
       { route: "memory", label: "Address spaces", component: MemoryStudy },
+      { route: "free-space", label: "Free space", component: FreeSpaceStudy },
     ],
   },
 ] as const;

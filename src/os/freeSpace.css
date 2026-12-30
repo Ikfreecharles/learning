@@ -1,0 +1,207 @@
+.fs-study .os-bar input { width: 7rem; }
+.fs-study .os-bar select { min-width: 13rem; }
+.fs-study .os-bar label + button + label { margin-left: 1.2rem; }
+.fs-study .fs-example { margin-left: auto; }
+.fs-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(38rem, 1fr);
+  gap: 2.8rem;
+  margin: 2rem 0;
+  --draw-height: clamp(43rem, 100dvh - 43rem, 61rem);
+}
+.fs-layout > section { min-width: 0; }
+.fs-headings, .fs-drawing {
+  display: grid;
+  grid-template-columns: 39% 16% 45%;
+}
+.fs-headings h2 { display: flex; gap: 0.8rem; align-items: baseline; flex-wrap: wrap; }
+.fs-headings h2:last-child { grid-column: 3; }
+.fs-viewport { max-height: calc(var(--draw-height) + 2.5rem); overflow: auto; padding: 1rem 1rem 1.5rem 0; }
+.fs-drawing { height: var(--draw-height); }
+.fs-map { margin-left: 6.7rem; position: relative; border: 1px solid #222; box-shadow: 0 3px #ccc; }
+.fs-study .fs-map button {
+  position: absolute;
+  width: 100%;
+  left: 0;
+  padding: 0;
+  color: #111;
+  border: 0;
+  border-top: 1px solid #333;
+  opacity: 1;
+  background: white;
+}
+.fs-map button:first-child { border-top: 0; }
+.fs-study .fs-map .fs-used { background: #e6e6e6; }
+.fs-study .fs-map .fs-used[aria-pressed=true] { background: #151515; color: #fff; }
+.fs-map .fs-used:hover { outline: 1px solid #111; outline-offset: -3px; }
+.fs-map small {
+  position: absolute;
+  right: calc(100% + 1.1rem);
+  top: 0;
+  transform: translateY(-50%);
+}
+.fs-map .fs-end { top: 100%; }
+.fs-map button span { position: relative; z-index: 1; }
+.fs-map i, .fs-legend span:nth-child(5)::before {
+  background: repeating-linear-gradient(-45deg, transparent 0 3px, #9998 3px 4px);
+}
+.fs-map i { position: absolute; inset: auto 0 0; border-top: 1px dashed #999; }
+.fs-map button[data-focus]::after, .fs-node[data-focus]::after, .fs-tree button[data-focus]::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px dashed currentColor;
+  pointer-events: none;
+}
+.fs-map button[data-focus] { font-weight: 600; }
+.fs-leaders { width: 100%; height: 100%; }
+.fs-nodes {
+  display: grid;
+  grid-auto-rows: 1fr;
+  position: relative;
+  padding-inline: 1rem 2rem;
+  font-size: 1.1rem;
+}
+.fs-nodes::before {
+  content: "";
+  position: absolute;
+  top: 1.7rem;
+  bottom: 1.7rem;
+  left: 50%;
+  border-left: 1px solid #333;
+}
+.fs-head, .fs-null {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  font-weight: 600;
+  background: white;
+}
+.fs-null { bottom: 0; }
+.fs-node {
+  display: grid;
+  grid-template-columns: 1fr 0.85fr 1fr;
+  align-self: center;
+  position: relative;
+  margin-left: -1rem;
+  margin-right: -2rem;
+  height: 5.2rem;
+  background: #fff;
+  border: 1px solid #333;
+  box-shadow: 0 3px #ccc;
+}
+.fs-node::before, .fs-null::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 0.45rem solid transparent;
+  border-bottom: 0;
+  border-top: 0.8rem solid #222;
+}
+.fs-node span { display: grid; text-align: center; align-content: center; gap: 0.4rem; }
+.fs-node span + span { border-left: 1px solid #ccc; }
+.fs-node[data-visited] { background: #eee; }
+.fs-node[data-focus] { background: #191919; color: white; }
+.fs-node[data-focus] small { color: #eee; }
+.fs-rover, .fs-choice { position: absolute; font-size: 1rem; color: #111; background: white; padding: 0.2rem; }
+.fs-rover { right: 0; bottom: calc(100% + 0.3rem); }
+.fs-choice { left: 0; bottom: calc(100% + 0.3rem); }
+.fs-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; font-size: 1rem; margin-top: 1rem; }
+.fs-legend span { display: flex; align-items: center; gap: 0.6rem; }
+.fs-legend span::before { content: ""; width: 1.5rem; height: 1.1rem; border: 1px solid #444; }
+.fs-legend span:nth-child(2)::before { background: #e6e6e6; }
+.fs-legend span:nth-child(3)::before { background: #151515; }
+.fs-legend span:nth-child(4)::before { border-style: dashed; }
+
+.fs-diagram:has(.fs-tree) .fs-drawing, .fs-diagram:has(.fs-tree) .fs-headings { grid-template-columns: 32% 4% 64%; }
+.fs-tree-wrap { grid-column: 3; overflow-x: auto; align-self: start; max-height: var(--draw-height); }
+.fs-tree, .fs-tree ul { margin: 0 auto; padding: 0; list-style: none; display: flex; justify-content: center; width: max-content; }
+.fs-tree li { position: relative; padding-top: 1.4rem; text-align: center; }
+.fs-tree > li { padding-top: 0; }
+.fs-tree li::before, .fs-tree li::after, .fs-tree ul::before {
+  content: "";
+  position: absolute;
+  height: 1.4rem;
+  width: 50%;
+  top: 0;
+  border-top: 1px solid #333;
+}
+.fs-tree li::before { right: 50%; border-right: 1px solid #333; }
+.fs-tree li::after { left: 50%; border-left: 1px solid #333; }
+.fs-tree li:first-child::before, .fs-tree li:last-child::after { display: none; }
+.fs-tree ul { position: relative; margin-top: 1.4rem; }
+.fs-tree ul::before { top: -1.4rem; left: 50%; border: 0; border-left: 1px solid #333; }
+.fs-study .fs-tree button {
+  position: relative;
+  width: 6.9rem;
+  height: 5.8rem;
+  margin: 0 0.35rem;
+  padding: 0;
+  font-size: 1rem;
+  display: inline-grid;
+  place-content: center;
+  gap: 0.2rem;
+  border-color: #444;
+  opacity: 1;
+  box-shadow: 0 2px #ccc;
+}
+.fs-tree button[aria-pressed=false] { background: #e6e6e6; }
+.fs-tree button[aria-pressed=true] small { color: white; }
+.fs-tree .fs-parent { border-style: dashed; }
+.fs-tree button[data-focus] { font-weight: 700; }
+.fs-sidebar { border-left: 1px solid var(--rule); padding-left: 2.5rem; }
+.fs-sidebar p { margin: 0 0 1.2rem; color: #444; }
+.fs-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 1.6rem 0;
+  border-block: 1px solid var(--rule);
+  gap: 1.7rem 0.5rem;
+  margin: 1.6rem 0;
+}
+.fs-stats dt { font-size: 1.05rem; color: #555; }
+.fs-stats dd { margin: 0.45rem 0 0; font-size: 1.65rem; }
+.fs-sidebar .os-line { margin-bottom: 1rem; justify-content: space-between; }
+.fs-sidebar .os-line h2 { margin: 0; }
+.fs-sidebar .os-transport { padding: 0; gap: 0.5rem; }
+.fs-sidebar .os-transport :is(button,select) { padding: 0.8rem 0.55rem; }
+.fs-sidebar .os-event { margin: 1.3rem 0 1rem; min-height: 7.6rem; }
+.fs-sidebar .os-event p { margin: 0.6rem 0 0; }
+.fs-log { position: relative; overflow: auto; max-height: clamp(11rem, 100dvh - 79rem, 21rem); }
+.fs-log button { display: flex; align-items: center; gap: 1.5rem; width: 100%; border: 0; border-bottom: 1px solid var(--rule); text-align: left; }
+.fs-log button span { color: #666; }
+.fs-log small { margin-left: auto; }
+.fs-log button[aria-current], .fs-log button:hover { background: #eee; font-weight: 600; }
+.fs-log button:focus-visible { outline-offset: -2px; }
+.fs-prompt { margin-top: 2.5rem; }
+@media (max-width: 1080px) {
+  .fs-layout { grid-template-columns: minmax(0, 1fr) 33rem; gap: 1.5rem; }
+  .fs-sidebar { padding-left: 1.5rem; }
+  .fs-headings, .fs-drawing { grid-template-columns: 42% 10% 48%; }
+}
+@media (max-width: 860px) {
+  .fs-layout { grid-template-columns: minmax(0, 1fr); }
+  .fs-sidebar { border-left: none; padding: 0; }
+  .fs-study .fs-example { margin-left: 0; }
+  .fs-study .os-bar label + button + label { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  .fs-map { margin-left: 4.5rem; }
+  .fs-map small { right: calc(100% + 0.4rem); }
+  .fs-headings h2 { display: block; font-size: 1.3rem; }
+  .fs-headings small { display: block; }
+  .fs-node, .fs-map button { font-size: 1rem; }
+  .fs-diagram:has(.fs-tree) .fs-headings, .fs-diagram:has(.fs-tree) .fs-drawing { grid-template-columns: 42% 4% 54%; }
+  .fs-node { grid-template-columns: 1fr 0.7fr 1fr; }
+  .fs-node .fs-choice, .fs-node .fs-rover { font-size: 1rem; }
+  .fs-study .fs-map { font-size: 1rem; }
+}
+.fs-tree-wrap { position: sticky; top: 0; }
+@media (max-height: 870px) and (min-width: 861px) {
+  .fs-layout { margin: 1.2rem 0; --draw-height: 39rem; }
+  .fs-stats { gap: 1rem 0.5rem; padding: 1rem 0; margin: 1rem 0; }
+  .fs-sidebar .os-event { margin: 0.8rem 0; padding: 0.8rem; min-height: 6rem; }
+  .fs-sidebar .fs-log { max-height: 9.5rem; }
+}
