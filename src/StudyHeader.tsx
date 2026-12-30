@@ -1,7 +1,7 @@
 export function StudyHeader({
   current,
 }: {
-  current: "riscv" | "pipeline" | "pipelined" | "fetch" | "floating" | "alu" | "alu32" | "registers" | "virtualization";
+  current: "riscv" | "pipeline" | "pipelined" | "fetch" | "floating" | "alu" | "alu32" | "registers" | "virtualization" | "memory";
 }) {
   return (
     <header className="site-header">
@@ -49,6 +49,9 @@ export function StudyHeader({
         </a>
         <a href="#virtualization" aria-current={current === "virtualization" ? "page" : undefined}>
           <span>09</span> Process virtualization
+        </a>
+        <a href="#memory" aria-current={current === "memory" ? "page" : undefined}>
+          <span>10</span> Memory virtualization
         </a>
       </nav>
     </header>
