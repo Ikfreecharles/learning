@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { edit, encode, initialMemory, pids, tableBytes, translate, validFrame, type Query } from "./model.ts";
+import { defaults, invalid, layout, tree } from "./tree.ts";
 
 const read: Query = {pid: 1, va: 0x403034, access: "Read"};
 
@@ -120,6 +121,84 @@ test("leaf storage tracks occupied regions and 34-bit destinations stay unsigned
   assert.equal(tableBytes("sv32", top.tables[0]), 5*4096);
   for (const pfn of [-1, 256, 259, 1024, 5119, 2**22]) assert.equal(validFrame("sv32", pfn), false);
   assert.equal(validFrame("linear", 0), false);
+});
+
+test("custom construction shares table prefixes, releases the last leaf and translates offsets", () => {
+  const spec = layout(defaults);
+  const pages = new Map<number, number>();
+  assert.equal(spec.linear, 4194304);
+  assert.equal(tree(spec, pages, read.va).missing, 1);
+  pages.set(1027, 42);
+  assert.equal(tree(spec, pages, read.va).pa, 0x2a034);
+  assert.equal(tree(spec, pages, read.va+4096).missing, 0);
+  pages.set(1028, 43);
+  assert.equal(tree(spec, pages, read.va).count, 2);
+  pages.set(2048, 44);
+  assert.equal(tree(spec, pages, read.va).count, 3);
+  pages.delete(2048);
+  assert.equal(tree(spec, pages, read.va).count, 2);
+});
+
+test("full mapping allocates one page per table, including the root and partial tables", () => {
+  const two = layout(defaults);
+  assert.deepEqual(two.indices.map(i => i.allocatedBytes), [4096, 4194304]);
+  assert.equal(two.allocatedBytes, 4100 * 1024);
+  const three = layout(defaults, 3);
+  assert.deepEqual(three.indices.map(i => i.tables), [1, 64, 8192]);
+  assert.equal(three.tablePages, 8257);
+  assert.equal(three.allocatedBytes, 8257 * 4096);
+  const small = layout({bits: 16, physical: 16, page: 1024, pte: 4});
+  assert.equal(small.allocatedBytes, 1024);
+  assert.equal(small.linear, 256);
+});
+
+test("the smallest nonempty mapping requires one table page at every level", () => {
+  assert.equal(layout(defaults).minimumMappedBytes, 8192);
+  assert.equal(layout(defaults, 3).minimumMappedBytes, 12288);
+  const config = {bits: 16, physical: 16, page: 1024, pte: 4};
+  for (let depth = 1; depth <= 6; depth++) {
+    const spec = layout(config, depth);
+    const single = tree(spec, new Map([[63, 2]]), 0xffff);
+    assert.equal(spec.minimumMappedBytes, single.count * spec.page);
+    assert.ok(spec.minimumMappedBytes <= spec.allocatedBytes);
+  }
+});
+
+test("the selected depth partitions the VPN and determines the usable entries per leaf", () => {
+  const three = layout(defaults, 3);
+  assert.deepEqual(three.indices.map(i => [i.width, i.shift]), [[6, 14], [7, 7], [7, 0]]);
+  assert.equal(three.leafEntries, 128);
+  assert.equal(three.chunks, 8192);
+  assert.equal(three.minimumLevels, 2);
+  assert.deepEqual(layout(defaults, 4).indices.map(i => i.width), [5, 5, 5, 5]);
+  for (const config of [defaults, {...defaults, pte: 8}, {bits: 16, physical: 16, page: 1024, pte: 4}]) {
+    const min = layout(config);
+    for (let depth = min.minimumLevels; depth <= min.vpnBits; depth++) {
+      const spec = layout(config, depth);
+      assert.equal(spec.indices.length, depth);
+      assert.ok(spec.indices.every(i => i.width >= 1 && 2 ** i.width <= spec.fanout));
+      assert.equal(spec.indices.reduce((sum, i) => sum + i.width, spec.offset), spec.bits);
+      assert.equal(spec.chunks * spec.leafEntries, spec.pages);
+    }
+    for (const depth of [min.minimumLevels - 1, min.vpnBits + 1, 2.5])
+      assert.throws(() => layout(config, depth), RangeError);
+  }
+});
+
+test("custom widths handle partial roots, deeper trees, single-level tables and invalid formats", () => {
+  const wide = layout({...defaults, pte:8});
+  assert.deepEqual(wide.indices.map(t => t.width), [2,9,9]);
+  assert.equal(wide.linear, 8*1024*1024);
+  const path = tree(wide, new Map(), 0xffffffff).path;
+  assert.deepEqual(path.map(t => t.index), [3,511,511]);
+  const small = layout({bits:16, page:1024, physical:16, pte:4});
+  assert.equal(small.levels, 1);
+  assert.equal(small.linear, 256);
+  assert.equal(tree(small, new Map(), 0xffff).missing, 0);
+  assert.deepEqual(layout({bits:48, page:4096, physical:52, pte:8}).indices.map(t => t.width), [9,9,9,9]);
+  for (const bad of [{page: 3000}, {pte:3}, {pte:4096}, {physical:12}, {bits:55}, {pte:2}]) {
+    assert.ok(invalid({...defaults,...bad}));
+  }
 });
 
 test("switching linear contexts preserves the byte offset and isolates faults, permissions and edits", () => {
