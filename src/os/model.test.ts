@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { defaults, execution, policies, randomArrivals, simulate } from "./model.ts";
+import { allocate, changeSpace, createSpace, gaps, placements, type Arena } from "./memory.ts";
 
 test("every policy gives one CPU to ready processes and accounts for all service and I/O", () => {
   for (const policy of policies) {
@@ -92,4 +93,40 @@ test("kernel steps preserve the RR clock and restore the saved user registers", 
   const resume = frames.find(f => f.phase === "restore" && f.owner?.id === "P1" && f.tick.time > 0);
   assert.deepEqual(resume?.live, frames[event].live);
   for (const phase of ["fault", "syscall", "wake", "idle", "done"]) assert.ok(frames.some(f => f.phase === phase));
+});
+
+test("the three 16 KB regions fit without overlap and each stack can grow independently", () => {
+  let end = 64;
+  for (const p of placements) {
+    assert.ok(p.base >= end && p.base + 16 <= 512);
+    end = p.base + 16;
+    const initial = createSpace(p);
+    const call = changeSpace(initial, { op: "call" });
+    const withBlock = changeSpace(call, { op: "malloc", size: 2 });
+    const popped = changeSpace(withBlock, { op: "return" });
+    assert.equal(popped.depth, initial.depth);
+    assert.equal(popped.arena.blocks.length, 2);
+    const freed = changeSpace(popped, { op: "free", name: "p1" });
+    const reuse = changeSpace(freed, { op: "malloc", size: 1 });
+    assert.equal(reuse.arena.blocks[0].start, p.code);
+    assert.equal(reuse.arena.top, popped.arena.top);
+    const full = changeSpace(initial, { op: "malloc", size: 16 - initial.depth - initial.arena.top });
+    assert.equal(changeSpace(full, { op: "call" }).depth, full.depth);
+    assert.match(changeSpace(full, { op: "malloc", size: 1 }).result, /NULL/);
+  }
+});
+
+test("only whole unused top chunks can lower the break and failed growth keeps the old heap", () => {
+  const empty: Arena = { start: 16, top: 16, blocks: [], serial: 1 };
+  const a = allocate(empty, { op: "malloc", size: 2 }, 48, 4).after;
+  assert.equal(a.top, 20);
+  const b = allocate(a, { op: "malloc", size: 1 }, 48, 4).after;
+  assert.equal(b.top, a.top);
+  const c = allocate(b, { op: "free", name: "p1" }, 48, 4).after;
+  assert.equal(c.top, b.top);
+  assert.deepEqual(gaps(c).map(h => h.size), [2, 1]);
+  const d = allocate(c, { op: "malloc", size: 32 }, 48, 4);
+  assert.ok(d.failed);
+  assert.deepEqual(d.after, c);
+  assert.equal(allocate(c, { op: "free", name: "p2" }, 48, 4).after.top, 16);
 });
