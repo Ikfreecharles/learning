@@ -1,7 +1,7 @@
 export function StudyHeader({
   current,
 }: {
-  current: "riscv" | "pipeline" | "pipelined" | "fetch" | "floating" | "alu" | "alu32" | "registers";
+  current: "riscv" | "pipeline" | "pipelined" | "fetch" | "floating" | "alu" | "alu32" | "registers" | "virtualization";
 }) {
   return (
     <header className="site-header">
@@ -46,6 +46,9 @@ export function StudyHeader({
         </a>
         <a href="#registers" aria-current={current === "registers" ? "page" : undefined}>
           <span>08</span> Register file
+        </a>
+        <a href="#virtualization" aria-current={current === "virtualization" ? "page" : undefined}>
+          <span>09</span> Process virtualization
         </a>
       </nav>
     </header>

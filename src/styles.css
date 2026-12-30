@@ -405,3 +405,17 @@ h1 {
 .page .iso-legend {
   line-height: normal;
 }
+
+/* Keep each study number paired with its name when the index wraps. */
+.site-header .study-switch { flex-wrap: wrap; row-gap: 0; }
+.site-header .study-switch a { white-space: nowrap; }
+@media (max-width: 1610px) {
+  .site-header .study-switch { column-gap: 1.2rem; }
+  .site-header .header-tagline, .site-header .header-divider { display: none; }
+}
+@media (max-width: 800px) {
+  .site-header .study-switch { flex-basis: 100%; justify-content: flex-start; }
+}
+@media (min-width: 801px) {
+  .site-header .study-switch { flex: 1 1 70%; justify-content: flex-end; }
+}

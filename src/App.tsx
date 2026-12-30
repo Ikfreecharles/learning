@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useSyncExternalStore } from "react";
 import { PipelineStudy } from "./pipeline/PipelineStudy";
 import { Page } from "./Page";
+import { OsStudy, osStudies } from "./os/Studies";
 
 const PipelinedStudy = lazy(() =>
   import("./pipelined/Study").then((m) => ({ default: m.PipelinedStudy })),
@@ -46,19 +47,19 @@ export function App() {
     () => "#riscv",
   );
   const route = hash.slice(1);
-  const study =
-    route === "pipeline" || route === "pipelined" || route === "fetch" ||
-    route === "floating" || route === "alu" || route === "alu32" || route === "registers"
-      ? studies[route]
-      : studies.riscv;
+  const group = osStudies.find(entry => entry.tabs.some(tab => tab.route === route));
+  const study = Object.hasOwn(studies, route)
+    ? studies[route as keyof typeof studies]
+    : studies.riscv;
   const Study = study.component;
+  const title = group?.title ?? study.title;
   useEffect(() => {
-    document.title = study.title + " — Anatomy";
-  }, [study]);
+    document.title = title + " — Anatomy";
+  }, [title]);
   return (
     <Page>
       <Suspense fallback={<p>Loading study…</p>}>
-        <Study />
+        {group ? <OsStudy study={group} route={route} /> : <Study />}
       </Suspense>
     </Page>
   );
