@@ -6,6 +6,7 @@ const VirtualStudy = lazy(() => import("./VirtualStudy"));
 const SchedulingStudy = lazy(() => import("./SchedulingStudy"));
 const MemoryStudy = lazy(() => import("./MemoryStudy"));
 const FreeSpaceStudy = lazy(() => import("./FreeSpaceStudy"));
+const PageTablesStudy = lazy(() => import("./paging/Study"));
 
 export const osStudies = [
   {
@@ -22,6 +23,7 @@ export const osStudies = [
     tabs: [
       { route: "memory", label: "Address spaces", component: MemoryStudy },
       { route: "free-space", label: "Free space", component: FreeSpaceStudy },
+      { route: "page-tables", label: "Page tables", component: PageTablesStudy },
     ],
   },
 ] as const;
