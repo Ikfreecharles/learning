@@ -133,7 +133,7 @@ export function FetchStudy() {
             >
               {trace.frames.map((item, n) => (
                 <option key={item.action} value={n}>
-                  {n + 1} · {item.title}
+                  {n + 1} - {item.title}
                 </option>
               ))}
             </select>{" "}
@@ -156,7 +156,7 @@ export function FetchStudy() {
           <p>{frame.detail}</p>
         </div>
         <footer>
-          <span>RV32I · Sv32 · User mode</span>
+          <span>RV32I - Sv32 - User mode</span>
           <span>
             <i className="hardware" />
             Hardware unit
@@ -220,9 +220,6 @@ export function FetchStudy() {
             stored way. Transfers are logical steps, and the instruction
             register captures the selected 32-bit word for decode.
           </p>
-          <a href="https://docs.riscv.org/reference/isa/priv/supervisor.html">
-            Sv32 address translation ↗
-          </a>
         </details>
       </main>
     </div>

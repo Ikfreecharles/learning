@@ -315,7 +315,7 @@ export function fetchTrace(pc: number, initial: Storage) {
     const tag = "0x" + address.tag.toString(16).toUpperCase();
     step(
       level,
-      name + (line ? " hit · way " + way : " miss"),
+      name + (line ? " hit - way " + way : " miss"),
       line
         ? "Way " +
             way +
@@ -364,7 +364,7 @@ export function fetchTrace(pc: number, initial: Storage) {
     };
     step(
       first ? "fillL1" : "fillL2",
-      "Fill " + (first ? "L1" : "L2") + " · way " + way,
+      "Fill " + (first ? "L1" : "L2") + " - way " + way,
       (victim
         ? "The set is full. Replace the oldest line at " +
           physical(victim.base) +

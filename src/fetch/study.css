@@ -95,23 +95,23 @@
   font-size: 1.12rem;
 }
 .im-canvas {
+  container-type: inline-size;
   overflow-x: auto;
   border: 1px solid #ddd;
   border-top: 0;
 }
-.im-canvas svg {
-  width: 100%;
-  min-width: 108rem;
+.im-canvas .flowchart {
+  /* Scale the dense cache rows without enlarging the displayed labels. */
+  --circuit-scale: 1.25;
+  width: calc(1380 * var(--flowchart-unit) * var(--circuit-scale));
+  font-size: calc(var(--flowchart-font-size) / var(--circuit-scale));
   margin: auto;
 }
 .im-canvas text {
-  font-size: 1.24rem;
   fill: #333;
-  letter-spacing: -0.04em;
 }
 .im-canvas .name,
 .im-canvas .fault {
-  font-size: 1.38rem;
   font-weight: 600;
   fill: #111;
 }
@@ -188,9 +188,6 @@
 }
 .im-study summary {
   cursor: pointer;
-}
-.im-study details a {
-  color: inherit;
 }
 @media (max-width: 740px) {
   .im-explanation {

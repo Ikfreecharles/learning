@@ -102,10 +102,10 @@ export function Cache({ level, frame }: { level: "l1" | "l2"; frame: Frame }) {
       </g>
       <Hardware unit="cache" y={476} />
       <text className="name" x="12" y="497">
-        {first ? "L1-I · 32 KiB" : "L2 · 256 KiB"}
+        {first ? "L1-I - 32 KiB" : "L2 - 256 KiB"}
       </text>
       <text x="291" y="497" textAnchor="end">
-        {sets} sets · {ways}-way
+        {sets} sets - {ways}-way
       </text>
       <rect className="contents" x="1" y="509" width="120" height="254" />
       {wordRows.map((n) => (
@@ -181,7 +181,7 @@ export function Cache({ level, frame }: { level: "l1" | "l2"; frame: Frame }) {
         const chosen = way === selected;
         return (
           <g key={way}>
-            <title>{`Way ${way} · ${tag === undefined ? "Invalid" : "Valid · tag " + field(tag)}${chosen ? " · selected" : ""}`}</title>
+            <title>{`Way ${way} - ${tag === undefined ? "Invalid" : "Valid - tag " + field(tag)}${chosen ? " - selected" : ""}`}</title>
             <rect
               x="171"
               y={y - 9}

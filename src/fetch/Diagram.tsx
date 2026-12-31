@@ -1,4 +1,5 @@
 import { Line } from "../../kit/react/draw";
+import { Flowchart } from "../Flowchart";
 import { hex } from "../riscv/model";
 import {
   instructionLine,
@@ -58,7 +59,8 @@ export function Diagram({ trace, frame }: { trace: Trace; frame: Frame }) {
       role="region"
       aria-label="Instruction memory circuit"
     >
-      <svg
+      <Flowchart
+        textAnchor="start"
         viewBox="0 0 1380 788"
         role="img"
         aria-label={frame.title + ". " + frame.detail}
@@ -87,7 +89,7 @@ export function Diagram({ trace, frame }: { trace: Trace; frame: Frame }) {
           ))}
         </defs>
         <text className="region" x="24" y="28">
-          ADDRESS TRANSLATION · SV32
+          ADDRESS TRANSLATION - SV32
         </text>
         <text className="region" x="24" y="377">
           INSTRUCTION DELIVERY
@@ -141,7 +143,7 @@ export function Diagram({ trace, frame }: { trace: Trace; frame: Frame }) {
         </text>
         {wire("M675 188V213H308V242", ["address"])}
         <text x="570" y="204" textAnchor="middle">
-          PPN · 22 bits
+          PPN - 22 bits
         </text>
         {wire("M445 166V242", ["address"])}
         <text x="431" y="186" textAnchor="end">
@@ -168,7 +170,7 @@ export function Diagram({ trace, frame }: { trace: Trace; frame: Frame }) {
         ))}
         {wire("M612 434V447H265V499", ["selectWord", "word"], true)}
         <text x="251" y="470" textAnchor="end">
-          Word [5:2] · {index}
+          Word [5:2] - {index}
         </text>
         {wordRows.map((n) => (
           <g key={n}>
@@ -193,7 +195,7 @@ export function Diagram({ trace, frame }: { trace: Trace; frame: Frame }) {
           </text>
           <rect className="bit-field" x="170" y="78" width="330" height="88" />
           <text className="name" x="170" y="64">
-            Virtual address · 32 bits
+            Virtual address - 32 bits
           </text>
           <path d="M280 78V166 M390 78V166" />
           {["Root index", "Leaf index", "Page offset"].map((label, i) => (
@@ -309,7 +311,7 @@ export function Diagram({ trace, frame }: { trace: Trace; frame: Frame }) {
                   : "Sv32"}
           </text>
           <text x="1008" y="42" textAnchor="middle">
-            satp.PPN · {field(root >>> 12)}
+            satp.PPN - {field(root >>> 12)}
           </text>
           {wire("M1008 49V70", ["miss", "rootRequest"])}
         </g>
@@ -329,7 +331,7 @@ export function Diagram({ trace, frame }: { trace: Trace; frame: Frame }) {
             {field(offset)}
           </text>
           <text className="name" x="515" y="266">
-            Physical address · 34 bits
+            Physical address - 34 bits
           </text>
           <text x="515" y="291">
             {pa === undefined ? "Awaiting translation" : physical(pa)}
@@ -373,7 +375,7 @@ export function Diagram({ trace, frame }: { trace: Trace; frame: Frame }) {
           />
           <path d="M0 38H208 M0 129H208 M0 229H208 M0 325H208 M0 366H208" />
           <text x="15" y="64">
-            Root table · level 1
+            Root table - level 1
           </text>
           <text x="15" y="87">
             {physical(rootAddress)}
@@ -382,7 +384,7 @@ export function Diagram({ trace, frame }: { trace: Trace; frame: Frame }) {
             PTE {hex(pointer)}
           </text>
           <text x="15" y="158">
-            Leaf table · level 0
+            Leaf table - level 0
           </text>
           <text x="15" y="182">
             {pointer ? physical(leafAddress) : "—"}
@@ -462,7 +464,7 @@ export function Diagram({ trace, frame }: { trace: Trace; frame: Frame }) {
             {frame.assembly ?? "To decode"}
           </text>
         </g>
-      </svg>
+      </Flowchart>
     </div>
   );
 }
