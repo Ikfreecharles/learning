@@ -1,0 +1,42 @@
+.cp-options, .cp-goal, .cp-legend, .cp-legend span, .cp h2, .cp-result {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .8rem 1.4rem;
+}
+.cp .cp-options { gap: .6rem 2rem; }
+.cp .cp-options button { border: 0; border-bottom: 2px solid transparent; padding: .5rem 0; color: #555; }
+.cp .cp-options button[aria-pressed=true] { color: #111; border-bottom-color: #111; background: white; }
+.cp-goal { margin: 1.4rem 0; }
+.cp-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 2rem 0; }
+.cp-sides section:first-child { padding-right: 2rem; }
+.cp-sides section + section { padding-left: 2rem; border-left: 1px solid var(--rule); }
+.cp h2 b { background: #111; color: white; font-size: 1.15rem; padding: .55rem .85rem; }
+.cp-track { display: flex; overflow-x: auto; padding: .25rem 0; }
+.cp-track > .cp-row-labels, .cp-track > button { display: grid; grid-template-rows: 2.4rem 3.2rem 3.2rem; align-items: stretch; }
+.cp-track .cp-row-labels { flex: 0 0 4rem; position: sticky; left: 0; background: white; z-index: 1; }
+.cp-track > button { border: 0; padding: 0; flex: 1 0 4.3rem; font-size: 1rem; }
+.cp-track > * > * { display: grid; align-items: center; }
+.cp-track button span { background: #fafafa; border: 1px solid #fff; }
+.cp-track button .cp-event, .cp-legend i { background: #111; color: white; }
+.cp-track button .cp-blocked, .cp-legend .cp-blocked { background: repeating-linear-gradient(-45deg,#aaa 0 1px,#fff 1px 5px); }
+.cp-track .cp-failure small { font-weight: 700; text-decoration: underline; color: #111; }
+.cp-track button[aria-current] small { background: #111; color: #fff; }
+.cp-track button[aria-current], .cp-track button:hover { outline: 1px solid #111; outline-offset: -1px; }
+.cp-track button:focus-visible { outline-offset: -2px; }
+/* Measure the full comparison, not the individual bug or fix column. */
+.cp-sides { container-type: inline-size; }
+.cp-diagram { display: block; width: calc(var(--flowchart-unit) * 620); max-width: 100%;
+  margin: 1rem auto;
+  --anatomy-top: #fff; --anatomy-mid: #555; --anatomy-weight: 1px; }
+.cp-diagram .cp-active { --anatomy-top: #e7e7e7; --anatomy-mid: #111; --anatomy-weight: 1.6px; }
+.cp-wires { stroke: #111; fill: none; stroke-width: 1.2; }
+.cp-cycle { font-weight: 600; paint-order: stroke; stroke: white; stroke-width: 7px; }
+.cp-state { background: var(--soft); border-left: 2px solid #111; padding: 1.3rem; min-height: 7.5rem; }
+.cp-state p { margin: .75rem 0 0; color: #444; }
+.cp-result { justify-content: space-between; margin-top: 1.4rem; }
+.cp-legend { padding: 1.4rem 0; border-top: 1px solid var(--rule); color: #555; }
+.cp-legend span { gap: .7rem; }
+.cp-legend i { width: 2rem; height: 1.3rem; }
+@media (max-width: 1130px) {
+  .cp-sides { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; }
+  .cp-sides section:first-child { padding-right: 0; }
+  .cp-sides section + section { padding: 1.8rem 0 0; border: 0; border-top: 1px solid var(--rule); }
+}
