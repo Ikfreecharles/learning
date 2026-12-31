@@ -128,7 +128,25 @@ export const resultJunctions = [
   [1473, 808],
 ] as const;
 
+// All three paths leave ID/EX on the same memory-control bus.
+const memoryOutput = [680, 255] as const;
+export const memoryControlJunctions = [
+  [738, 255],
+  [795, 255],
+] as const;
+const [loadTap, exceptionTap] = memoryControlJunctions;
+
 export const executionControlRoutes = {
+  memory: [memoryOutput, loadTap, exceptionTap, [948, 255]],
+  pendingLoad: [memoryOutput, loadTap, [738, 62], [493, 62], [493, 85]],
+  accessType: [
+    memoryOutput,
+    loadTap,
+    exceptionTap,
+    [795, 155],
+    [894, 155],
+    [894, 142 + blockDepth],
+  ],
   operation: [
     [680, 287],
     [710, 287],

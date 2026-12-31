@@ -52,17 +52,20 @@ test("marked junctions have three wire directions and the revised routes clear m
     resultJunctions,
     resultRoutes,
     executionControlRoutes,
+    memoryControlJunctions,
   } = await import("./geometry.ts");
   for (const [x, y] of [
     ...fetchJunctions,
     ...decodeJunctions,
     ...resultJunctions,
+    ...memoryControlJunctions,
   ]) {
     const directions = new Set<string>();
     for (const points of [
       ...Object.values(fetchRoutes),
       ...Object.values(decodeRoutes),
       ...Object.values(resultRoutes),
+      ...Object.values(executionControlRoutes),
     ]) {
       for (let n = 1; n < points.length; n++) {
         const [ax, ay] = points[n - 1],
