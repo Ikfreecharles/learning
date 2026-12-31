@@ -50,6 +50,7 @@
 .alu-toolbar .alu-reset { border: 0; background: none; text-decoration: underline; }
 .alu-layout {
   display: flex;
+  container-type: inline-size;
   align-items: flex-start;
   gap: 0 3rem;
 }
@@ -62,7 +63,6 @@
 .alu-circuit {
   width: 100%;
   fill: #111;
-  font-size: 1.65rem;
   letter-spacing: -0.04em;
   --anatomy-weight: 0.8px;
   --anatomy-mid: #222;
@@ -83,7 +83,7 @@
   stroke-dasharray: 4 5;
 }
 .alu-inverter { fill: white; stroke: var(--anatomy-mid); stroke-width: 1px; vector-effect: non-scaling-stroke; }
-.alu-caption { font-size: 1.4rem; fill: #666; }
+.alu-caption { fill: #666; }
 .alu-wire, .alu-arc {
   stroke: #111;
   stroke-width: 1px;
@@ -130,7 +130,7 @@
   }
   .alu-layout { container-type: size; }
   /* Leave room for the original header and toolbar above the schematic. */
-  .alu-figure { flex: 0 0 min(64%, 104rem, calc(100cqh * 1336 / 882)); }
+  .alu-figure { flex: 0 0 min(67%, calc(var(--flowchart-unit) * 1336 + 2px), calc(100cqh * 1336 / 882)); }
 }
 @media (max-width: 1250px), (max-height: 740px) {
   .alu-toolbar { padding: 1rem; gap: 1rem; }

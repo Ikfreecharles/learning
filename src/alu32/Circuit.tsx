@@ -1,6 +1,7 @@
 import { type Flat } from "../../kit/iso-kit";
 import { Solid } from "../../kit/react/draw";
 import { extrudeBlock } from "../datapathArt";
+import { Flowchart } from "../Flowchart";
 import { hex } from "../riscv/model";
 import type { WordSignals } from "./model";
 
@@ -55,7 +56,7 @@ export function Circuit({ t }: { t: WordSignals }) {
   const compare = t.operation === "SLT";
   const beq = t.operation === "BEQ";
   return (
-    <svg className="alu-circuit word-circuit" viewBox="0 -30 1170 840" textAnchor="middle"
+    <Flowchart className="alu-circuit word-circuit" viewBox="0 -30 1170 840"
       role="img" aria-labelledby="word-title word-description">
       <title id="word-title">32 one-bit ALUs and a zero detector</title>
       <desc id="word-description">
@@ -83,7 +84,7 @@ export function Circuit({ t }: { t: WordSignals }) {
         d="M82 11V22H199V607 M240 11V620 M412 11V22H281V633" />
       <Wire d="M240 50H485V106" active={t.arithmetic} />
       <circle cx="240" cy="50" r="4" />
-      <text x="536" y="56" className={t.arithmetic ? "" : "alu-muted"}>C0 · {t.binvert}</text>
+      <text x="536" y="56" className={t.arithmetic ? "" : "alu-muted"}>C0 - {t.binvert}</text>
 
       {rows.map(({ bit, y }, i) => {
         const folded = bit === 3;
@@ -131,12 +132,12 @@ export function Circuit({ t }: { t: WordSignals }) {
             {next && <>
               <Wire d={`M485 ${folded ? 39 : 42}V${next.y - y - 39}`} active={t.arithmetic} />
               <text x="550" y="60" textAnchor="start" className={t.arithmetic ? "" : "alu-muted"}>
-                C{next.bit} · {t.slices[next.bit].carryIn}
+                C{next.bit} - {t.slices[next.bit].carryIn}
               </text>
             </>}
 
             <Wire d="M570 0H686" />
-            <text x="628" y="-12">{folded ? "R[30:3]" : `R[${bit}] · ${t.results[bit]}`}</text>
+            <text x="628" y="-12">{folded ? "R[30:3]" : `R[${bit}] - ${t.results[bit]}`}</text>
             {folded && <>
               <path className="alu-wire" d="M634 -7l-8 14" />
               <text x="628" y="28" className="alu-caption">28 bits</text>
@@ -147,7 +148,7 @@ export function Circuit({ t }: { t: WordSignals }) {
 
       {/* The last slice supplies the corrected sign, final carry and signed overflow. */}
       <Wire d="M395 726V769H153V168H365" active={compare} />
-      <text x="262" y="757" className={compare ? "alu-selected" : "alu-muted"}>Set · {t.set}</text>
+      <text x="262" y="757" className={compare ? "alu-selected" : "alu-muted"}>Set - {t.set}</text>
       <Wire d="M485 726V753H960" active={t.arithmetic} />
       <Wire d="M570 707H960" active={t.arithmetic} />
       <Port x={960} y={707} width={194} label="Overflow" value={t.arithmetic ? t.overflow : "—"} />
@@ -178,6 +179,6 @@ export function Circuit({ t }: { t: WordSignals }) {
       </g>
       <Wire d="M1099 375H1138V478H1057V514" active={beq} control />
       <Port x={960} y={531} width={194} label="PCSrc" value={t.pcSrc} />
-    </svg>
+    </Flowchart>
   );
 }

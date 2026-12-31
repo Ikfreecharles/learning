@@ -13,8 +13,7 @@
 .word-study input[aria-invalid="true"] { border-color: #111; border-bottom-width: 3px; }
 .word-study .alu-toolbar output b { font-size: 1.35rem; }
 .word-study .alu-figure [role="alert"] { margin: 2rem; }
-.word-circuit { font-size: 1.68rem; }
-.word-circuit .word-slice { font-size: 2.3rem; font-weight: 500; }
+.word-circuit .word-slice { font-weight: 500; }
 .word-bus { stroke: #111; stroke-width: 2.5px; fill: none; }
 .word-bits {
   display: grid;
@@ -39,7 +38,7 @@
 .word-examples button:hover { border-color: #111; background: #f6f6f6; }
 .word-study .alu-notes a { color: #111; text-underline-offset: 0.25em; }
 @media (min-width: 961px) {
-  .word-study .alu-figure { flex-basis: min(63%, 104rem, calc(100cqh * 1170 / 840)); }
+  .word-study .alu-figure { flex-basis: min(63%, calc(var(--flowchart-unit) * 1170 + 2px), calc(100cqh * 1170 / 840)); }
 }
 @media (max-width: 1190px) {
   .word-bits { font-size: 1.05rem; column-gap: 0.45rem; }

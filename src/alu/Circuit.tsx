@@ -1,6 +1,7 @@
 import { type Flat } from "../../kit/iso-kit";
 import { Solid } from "../../kit/react/draw";
 import { extrudeBlock } from "../datapathArt";
+import { Flowchart } from "../Flowchart";
 import type { Signals } from "./model";
 
 // The carry OR has a third input at y = 0 between the two inputs at y = ±14.
@@ -55,7 +56,7 @@ export function Circuit({ t }: { t: Signals }) {
   const arithmetic = t.selector === "10";
   const less = t.operation === "Less";
   return (
-    <svg className="alu-circuit" viewBox="-126 -56 1336 882" textAnchor="middle"
+    <Flowchart className="alu-circuit" viewBox="-126 -56 1336 882"
       role="img" aria-labelledby="alu-title alu-description">
       <title id="alu-title">1-bit ALU with a gate-level full adder</title>
       <desc id="alu-description">
@@ -101,7 +102,7 @@ export function Circuit({ t }: { t: Signals }) {
             <text x="190" y="-18" className={invert ? "alu-muted" : "alu-selected"}>0</text>
             <text x="201" y="5">MUX</text>
             <text x="190" y="28" className={invert ? "alu-selected" : "alu-muted"}>1</text>
-            <text x="251" y="-12">{first ? "a" : "b"}·{first ? t.a : t.b}</text>
+            <text x="251" y="-12">{first ? "a" : "b"} - {first ? t.a : t.b}</text>
           </g>
         );
       })}
@@ -122,17 +123,17 @@ export function Circuit({ t }: { t: Signals }) {
       <Gate kind="OR" x={375} y={201} muted={!logicOr} />
       <Wire d="M473 109H852" muted={!logicAnd} />
       <Wire d="M473 201H852" muted={!logicOr} />
-      <text x="659" y="95" className={logicAnd ? "" : "alu-muted"}>a AND b · {t.and}</text>
-      <text x="659" y="187" className={logicOr ? "" : "alu-muted"}>a OR b · {t.or}</text>
+      <text x="659" y="95" className={logicAnd ? "" : "alu-muted"}>a AND b - {t.and}</text>
+      <text x="659" y="187" className={logicOr ? "" : "alu-muted"}>a OR b - {t.or}</text>
 
       <Gate kind="XOR" x={375} y={312} />
       <Wire d="M473 312H497V298H601" />
       <Wire d="M22 372H545V326H601" />
-      <text x="511" y="273">a XOR b · {t.partial}</text>
+      <text x="511" y="273">a XOR b - {t.partial}</text>
       <Gate kind="XOR" x={595} y={312} />
       <path className="alu-wire" d="M693 312H812" />
       <Wire d="M812 312H852" muted={!arithmetic} />
-      <text x="748" y="298">Sum · {t.sum}</text>
+      <text x="748" y="298">Sum - {t.sum}</text>
 
       {/* CarryOut uses the three pairwise products in equation order. */}
       <path className="alu-wire" d="M343 372V540" />
@@ -213,6 +214,6 @@ export function Circuit({ t }: { t: Signals }) {
           <text textAnchor="start" x={x + 11} y={y + 5}>{label}</text>
           <text className="alu-selected" textAnchor="end" x={x + width - 10} y={y + 5}>{value}</text>
         </g>)}
-    </svg>
+    </Flowchart>
   );
 }

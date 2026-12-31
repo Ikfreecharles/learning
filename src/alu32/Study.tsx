@@ -80,7 +80,7 @@ export default function Alu32Study() {
                     {" "}{t.overflow ? "Overflow reverses the sign of the wrapped difference. " : ""}
                     Set feeds Less at bit 0. Every other Less input is tied to 0.</p>
                 </> : t.arithmetic ? <>
-                  <p className="alu-equation">CarryOut = {t.carryOut} · Signed overflow = {t.overflow}</p>
+                  <p className="alu-equation">CarryOut = {t.carryOut} - Signed overflow = {t.overflow}</p>
                   <p>{operation === "ADD" ? "Bit 0 starts with CarryIn = 0." :
                     "Binvert flips every bit of B. Bit 0 adds the initial 1 to complete two’s complement subtraction."}
                     {" "}Each slice passes its carry to the next. The result keeps the low 32 bits.</p>
