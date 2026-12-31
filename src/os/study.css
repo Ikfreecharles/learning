@@ -149,13 +149,6 @@
 .os-dialog [role=alert] { border-left: 3px solid; padding-left: 1rem; }
 .os-results { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(47rem, 1fr); align-items: center; gap: 2.4rem; margin: 1.8rem 0; }
 .os-cpu-layout section, .os-results section { min-width: 0; }
-/* Match the scale of the 820-unit CPU drawing to the 1290-unit linear page table. */
-.os-study {
-  --linear-sidebar: clamp(44rem, 36%, 60rem);
-  --linear-gap: 2rem;
-  --linear-width: calc(100% - var(--linear-sidebar) - var(--linear-gap));
-}
-.os-study :is(.os-machine, .linear-diagram) { font-size: 1.55rem; }
 .os-cpu-layout {
   display: grid;
   grid-template-columns: calc(var(--linear-width) * 820 / 1290) minmax(0, 1fr) 21%;
@@ -164,7 +157,6 @@
   container-type: inline-size;
 }
 .os-cpu-layout .os-machine { display: block; margin: 0 auto 1rem; }
-.os-machine .alu-caption { font-size: inherit; }
 .os-cpu-notes { padding-left: 2rem; border-left: 1px solid var(--rule); }
 .os-cpu-notes section + section { margin-top: 2rem; }
 .os-cpu-notes p { color: #555; margin: 0 0 1rem; }
@@ -218,7 +210,7 @@
 }
 @container (width < 790px) {
   /* The linear diagram switches to a 760-unit viewBox in this layout. */
-  .os-cpu-layout .os-machine { width: 100%; font-size: calc(1.55rem * 820 / 760); min-width: 54rem; }
+  .os-cpu-layout .os-machine { width: 100%; font-size: calc(var(--flowchart-font-size) * 820 / 760); min-width: 54rem; }
   .os-cpu-layout > * { grid-column: 1 / -1; }
   .os-cpu-notes { border: 0; padding: 0; }
 }

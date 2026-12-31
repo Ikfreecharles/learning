@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Solid } from "../../../kit/react/draw";
 import { extrudeBlock } from "../../datapathArt";
+import { Flowchart } from "../../Flowchart";
 import { usePlayback } from "../Shared";
 import { Processes, rowY } from "./Processes";
 import { Formats } from "./Fields";
@@ -43,8 +44,8 @@ function MemoryMap({ trace, index, switchTo }: {
   const read = reads > 0;
   const right = stacked ? "translate(-534 370)" : undefined;
   return <div ref={box} className="os-scroll">
-    <svg viewBox={`0 0 ${stacked ? 760 : 1290} ${stripBottom + 46 + (stacked ? 370 : 0)}`} className="alu-circuit linear-diagram"
-      role="group" aria-label="Four processes, one CPU and shared physical memory" textAnchor="middle">
+    <Flowchart viewBox={`0 0 ${stacked ? 760 : 1290} ${stripBottom + 46 + (stacked ? 370 : 0)}`} className="alu-circuit linear-diagram"
+      role="group" aria-label="Four processes, one CPU and shared physical memory">
       <defs>
         <marker id="linear-on" markerWidth="9" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
           <path d="M0 0L9 4L0 8Z" fill="#111" />
@@ -128,7 +129,7 @@ function MemoryMap({ trace, index, switchTo }: {
           <text x="1135" y={stripBottom + 25}>{address(target * 1024)} + {offset} = {address(pa)}</text>
         </>}
       </g>
-    </svg>
+    </Flowchart>
   </div>;
 }
 

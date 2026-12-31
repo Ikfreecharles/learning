@@ -13,7 +13,32 @@
   --muted: #8a8a8a;
   --rule: #dedede;
   --study-font: "Martian Mono", monospace;
+  --flowchart-font-size: 1.55rem;
   letter-spacing: -0.5px;
+}
+
+svg.flowchart {
+  font-size: var(--flowchart-font-size);
+  letter-spacing: -0.04em;
+}
+
+/* Match the rendered size of one SVG unit in the linear page table. */
+.os-study, .alu-study, .im-study, .float-study {
+  --linear-sidebar: clamp(44rem, calc(var(--flow-width, 100%) * .36), 60rem);
+  --linear-gap: 2rem;
+  --linear-width: calc(var(--flow-width, 100%) - var(--linear-sidebar) - var(--linear-gap));
+}
+.alu-study, .os-study.cc, .im-study, .float-study {
+  --flow-width: 100cqw;
+  --flowchart-unit: calc(var(--linear-width) / 1290);
+}
+@media (max-width: 1310px) {
+  .alu-study, .os-study.cc, .im-study, .float-study { --flowchart-unit: calc(100cqw / 1290); }
+}
+@container (width < 790px) {
+  .alu-study .flowchart, .cc .cp-diagram, .im-canvas .flowchart, .float-section {
+    --flowchart-unit: calc(max(54rem, 100cqw) / 760);
+  }
 }
 
 select,

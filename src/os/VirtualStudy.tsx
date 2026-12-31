@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Solid } from "../../kit/react/draw";
 import { extrudeBlock } from "../datapathArt";
+import { Flowchart } from "../Flowchart";
 import { execution, simulate, type Frame, type Phase, type Settings } from "./model";
 import { Setting, Timeline, usePlayback, Workload, type Experiment } from "./Shared";
 import "../alu/study.css";
@@ -21,7 +22,7 @@ function Machine({ frame, quantum }: { frame: Frame; quantum: number }) {
   const pid = owner?.id ?? "—";
   const device = tick.processes.filter(p => p.state === "Blocked").map(p => p.id);
   const trap = ["timer", "fault", "syscall", "exit", "wake"].includes(phase);
-  const cpu = phase === "user" ? pid + " · User mode" : phase === "idle" || phase === "done" ? "Idle" : "Kernel mode";
+  const cpu = phase === "user" ? pid + " - User mode" : phase === "idle" || phase === "done" ? "Idle" : "Kernel mode";
   const lines: [string, Phase[], string, number, number][] = [
     ["M178 90H296", ["timer"], "Interrupt", 237, 80],
     ["M494 90H646", ["syscall"], "Start I/O", 570, 80],
@@ -32,7 +33,7 @@ function Machine({ frame, quantum }: { frame: Frame; quantum: number }) {
     ["M585 290H627", ["restore"], "", 0, 0],
     ["M752 256V159H478V132", ["restore"], "Return from trap", 604, 150],
   ];
-  return <svg viewBox="0 0 820 358" textAnchor="middle" className="alu-circuit os-machine" role="img" aria-label={`One CPU, ${cpu}. ${frame.title}. ${frame.detail}`}>
+  return <Flowchart viewBox="0 0 820 358" className="alu-circuit os-machine" role="img" aria-label={`One CPU, ${cpu}. ${frame.title}. ${frame.detail}`}>
     <defs>{["on", "off"].map(state => <marker key={state} id={`os-${state}`} markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto">
       <path d="M0 0L8 4L0 8Z" fill={state === "on" ? "#111" : "#bcbcbc"} />
     </marker>)}</defs>
@@ -56,7 +57,7 @@ function Machine({ frame, quantum }: { frame: Frame; quantum: number }) {
     <Unit x={227} y={256} width={158} title="Save context" active={phase === "save"} value={phase === "save" ? pid : "—"} />
     <Unit x={427} y={256} width={158} title="Scheduler" active={phase === "dispatch"} value={phase === "dispatch" ? "Pick " + pid : "Round Robin"} />
     <Unit x={627} y={256} width={158} title="Restore" active={phase === "restore"} value={phase === "restore" ? pid : "—"} />
-  </svg>;
+  </Flowchart>;
 }
 
 export default function VirtualStudy({ settings, update }: Experiment) {
@@ -76,7 +77,7 @@ export default function VirtualStudy({ settings, update }: Experiment) {
       {controls}
       <Setting label="Timer interval" value={settings.quantum} max={10} change={quantum => apply({ quantum })} />
       <Workload settings={settings} pause={pause} apply={apply} />
-      <output>t = {tick.time} · Step {index + 1} / {frames.length}</output>
+      <output>t = {tick.time} - Step {index + 1} / {frames.length}</output>
     </div>
     <div className="os-cpu-layout">
       <section>
@@ -91,7 +92,7 @@ export default function VirtualStudy({ settings, update }: Experiment) {
             <th>{p.id}</th><td>{p.state}</td><td>{p.used} / {p.cpu}</td>
             {Object.values(saved[i]).map((v, j) => <td key={j}>{p.state === "New" ? "—" : v}</td>)}
           </tr>)}</tbody>
-          <tfoot><tr><th colSpan={3}>{phase === "user" ? "Live" : "User registers"} · {live ? owner?.id : "—"}</th>
+          <tfoot><tr><th colSpan={3}>{phase === "user" ? "Live" : "User registers"} - {live ? owner?.id : "—"}</th>
             {[live?.pc, live?.sp, live?.a0, live?.t0].map((v, j) => <td key={j}>{v ?? "—"}</td>)}</tr></tfoot>
         </table></div>
         <p>PC points to the next instruction. SP points to the stack. a0 and t0 hold example working values.</p>
