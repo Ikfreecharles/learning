@@ -249,8 +249,8 @@ export function execution(ticks: Tick[]) {
       const trap = reason === "io" ? "syscall" : reason === "exit" ? "exit" : "timer";
       const [title, detail] = {
         timer: ["Timer interrupt", `The timer interrupts ${outgoing.id} without its cooperation. Hardware enters kernel mode at the registered handler. The OS can now take back the CPU.`],
-        syscall: ["System call · read", `${outgoing.id} requests I/O through a trap. The kernel checks the request, starts the device and blocks the caller until t = ${outgoing.wake}.`],
-        exit: ["System call · exit", `${outgoing.id} has finished. The kernel retires its context and keeps the final values here for inspection.`],
+        syscall: ["System call - read", `${outgoing.id} requests I/O through a trap. The kernel checks the request, starts the device and blocks the caller until t = ${outgoing.wake}.`],
+        exit: ["System call - exit", `${outgoing.id} has finished. The kernel retires its context and keeps the final values here for inspection.`],
       }[trap];
       const live = context(outgoing);
       frames.push({ tick: boundary, owner: outgoing, phase: trap, title, detail, saved, live });

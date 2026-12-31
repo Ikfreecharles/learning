@@ -29,7 +29,7 @@ function BuddyTree({ blocks, focus, selected, select }: DiagramProps) {
     return <li>
       <button className={leaf ? "fs-leaf" : "fs-parent"} data-focus={active || undefined}
         disabled={!name || !select} aria-pressed={name ? name === selected : undefined}
-        onClick={() => name && select?.(name)} title={`${address(start)} · ${size} KB`}>
+        onClick={() => name && select?.(name)} title={`${address(start)} - ${size} KB`}>
         <b>{size} KB</b>
         <span>{leaf ? name ?? "Free" : "Split"}</span>
         <small>{address(start)}</small>
@@ -77,8 +77,8 @@ function SpaceDiagram({ blocks, focus, selected, select, buddy, cursor, candidat
   }, [focus]);
   return <section className="fs-diagram">
     <div className="fs-headings">
-      <h2>Address space <small>64 KB{total > 64 && " · Small rows enlarged"}</small></h2>
-      <h2>{buddy ? "Buddy tree" : "Linked free list"} <small>{buddy ? "Block size · State · Address" : `${free.length} free block${free.length === 1 ? "" : "s"}`}</small></h2>
+      <h2>Address space <small>64 KB{total > 64 && " - Small rows enlarged"}</small></h2>
+      <h2>{buddy ? "Buddy tree" : "Linked free list"} <small>{buddy ? "Block size - State - Address" : `${free.length} free block${free.length === 1 ? "" : "s"}`}</small></h2>
     </div>
     <div className="fs-viewport" ref={panel}>
       <div className="fs-drawing" style={{ minHeight: minHeight + "rem" }}>
@@ -91,9 +91,9 @@ function SpaceDiagram({ blocks, focus, selected, select, buddy, cursor, candidat
               aria-pressed={name ? name === selected : undefined}
               data-focus={focus.includes(b.start) || undefined}
               onClick={() => name && select?.(name)}
-              title={`${address(b.start)} to ${address(b.start + b.size - 1 / 1024)}${waste ? " · " + waste + " KB internal waste" : ""}`}>
+              title={`${address(b.start)} to ${address(b.start + b.size - 1 / 1024)}${waste ? " - " + waste + " KB internal waste" : ""}`}>
               <small>{address(b.start)}</small>
-              <span>{name ?? "Free"} · {b.size} KB</span>
+              <span>{name ?? "Free"} - {b.size} KB</span>
               {waste > 0 && <i style={{ height: waste / b.size * 100 + "%" }} />}
             </button>;
           })}
@@ -189,7 +189,7 @@ export default function FreeSpaceStudy() {
       {!valid && <span role="alert">Use whole KB from 1 to 64.</span>}
       <label>Block <select value={pointer?.name ?? ""} disabled={!final || !pointer} onChange={e => select(e.target.value)}>
         {!pointer && <option value="">{live.length ? "—" : "None"}</option>}
-        {live.map(b => <option key={b.start} value={b.allocation!.name}>{b.allocation!.name} · {address(b.start)}</option>)}
+        {live.map(b => <option key={b.start} value={b.allocation!.name}>{b.allocation!.name} - {address(b.start)}</option>)}
       </select></label>
       <button disabled={!pointer || !final} onClick={() => pointer && run({ op: "free", name: pointer.name })}>Free block</button>
       <button className="fs-example" onClick={() => { reset(buddy ? buddyExample.at(-1)!.heap : example); setSize(7); }}>Reset example</button>
