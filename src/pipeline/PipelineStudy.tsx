@@ -301,12 +301,12 @@ export function PipelineStudy() {
           <p>
             {active.length}{" "}
             {active.length === 1 ? "instruction" : "instructions"} in flight
-            {active.length === 5 ? " · all five stages occupied" : ""}
+            {active.length === 5 ? " - all five stages occupied" : ""}
           </p>
           {boundary && selected !== null && (
             <div className="pl-handoff">
               <b>
-                {registers[cycle - selected - 1]} ·{" "}
+                {registers[cycle - selected - 1]} -{" "}
                 {assembly(program[selected])}
               </b>
               <p>

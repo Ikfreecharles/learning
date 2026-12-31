@@ -241,7 +241,7 @@ test("EX clears three younger boundaries while older writes complete", () => {
   for (const stage of [1, 2, 3]) {
     const values = fields(next.slots[stage], next.bubbles[stage]);
     assert.equal(values.WB, "RegWrite 0");
-    assert.equal(values.M, "MemRead 0 · MemWrite 0");
+    assert.equal(values.M, "MemRead 0 - MemWrite 0");
   }
   assert.equal(next.pc, 0x1c090000);
   assert.equal(next.regs[9], 42);

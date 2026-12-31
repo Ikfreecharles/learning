@@ -238,7 +238,7 @@ export function RiscvStudy() {
                 .map((name) => (
                   <label key={name}>
                     <span>
-                      {name} · {name === "rd" ? "destination" : "source"}
+                      {name} - {name === "rd" ? "destination" : "source"}
                     </span>
                     <select
                       name={`rv-${name}`}
@@ -254,7 +254,7 @@ export function RiscvStudy() {
                       {machine.registers.map((_, index) => (
                         <option key={index} value={index}>
                           x{index}
-                          {index === 0 ? " · zero" : ""}
+                          {index === 0 ? " - zero" : ""}
                         </option>
                       ))}
                     </select>
@@ -297,12 +297,12 @@ export function RiscvStudy() {
                 .map((source) => (
                   <label key={`${source}-value`}>
                     <span>
-                      {source} · x{instruction[source]} before edge
+                      {source} - x{instruction[source]} before edge
                     </span>
                     <input
                       name={`rv-value-${source}`}
                       aria-label={`Value in ${source} register x${instruction[source]}`}
-                      placeholder={`${hex(machine.registers[instruction[source]])} · signed ${machine.registers[instruction[source]] | 0}`}
+                      placeholder={`${hex(machine.registers[instruction[source]])} - signed ${machine.registers[instruction[source]] | 0}`}
                       value={drafts[instruction[source]]}
                       disabled={instruction[source] === 0}
                       spellCheck={false}
@@ -338,7 +338,7 @@ export function RiscvStudy() {
         </section>
         <section className="rv-encoding" aria-label="Instruction bit fields">
           <div className="rv-section-heading">
-            <p className="rv-label">THE 32-BIT WORD · {trace.format}-FORMAT</p>
+            <p className="rv-label">THE 32-BIT WORD - {trace.format}-FORMAT</p>
             <code>{hex(trace.word)}</code>
           </div>
           <div className="rv-bit-scroll">
@@ -410,7 +410,7 @@ export function RiscvStudy() {
           <div ref={plate}>
             <figure className="drawing-plate iso-plate rv-plate">
               <div className="rv-plate-top">
-                <span>FIG. 01 · {assembly}</span>
+                <span>FIG. 01 - {assembly}</span>
                 <span>Single-cycle datapath</span>
               </div>
               <div ref={diagramFrame} className="rv-art-frame">
@@ -486,7 +486,7 @@ export function RiscvStudy() {
             <div>
               <span>ALU OPERAND A</span>
               <strong>{stage >= 2 ? hex(trace.a) : "—"}</strong>
-              <small>x{instruction.rs1} · before edge</small>
+              <small>x{instruction.rs1} - before edge</small>
             </div>
             <div>
               <span>ALU OPERAND B</span>
@@ -549,7 +549,7 @@ export function RiscvStudy() {
           </div>
           <div className="rv-control-card">
             <p className="rv-label">
-              CONTROL SIGNALS · {instruction.operation.toUpperCase()}
+              CONTROL SIGNALS - {instruction.operation.toUpperCase()}
             </p>
             <div className="rv-controls">
               {controls.map((item) => (
@@ -584,7 +584,7 @@ export function RiscvStudy() {
                   : "Memory before the edge."}
               </h2>
             </div>
-            <span>32-bit words · four-byte aligned</span>
+            <span>32-bit words - four-byte aligned</span>
           </div>
           <p>
             LW and SW use rs1 + the signed offset. Default x8 points to
@@ -695,8 +695,8 @@ export function RiscvStudy() {
             />
             <span>
               {register === 0
-                ? "Hardwired zero · writes discarded"
-                : `Pre-edge: ${hex(machine.registers[register])} · signed ${machine.registers[register] | 0}`}
+                ? "Hardwired zero - writes discarded"
+                : `Pre-edge: ${hex(machine.registers[register])} - signed ${machine.registers[register] | 0}`}
             </span>
           </div>
         </section>

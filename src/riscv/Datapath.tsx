@@ -36,7 +36,7 @@ export function Datapath({
         return stage >= 2
           ? scene.narrow
             ? t.aluControl
-            : `${t.aluControl} · ${t.aluOperation.toUpperCase()}`
+            : `${t.aluControl} - ${t.aluOperation.toUpperCase()}`
           : "decode";
       case "alu-src":
         return `(${c.aluSrc})`;

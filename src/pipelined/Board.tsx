@@ -145,22 +145,22 @@ export function Board({
     !!id && id.i.operation !== "lw" && id.i.operation !== "addi";
   const firstRead = id ? "x" + id.i.rs1 : "—";
   const secondRead = readsSecond ? "x" + id.i.rs2 : "—";
-  const r1 = id ? firstRead + " · " + String(f.regs[id.i.rs1] | 0) : "—";
+  const r1 = id ? firstRead + " - " + String(f.regs[id.i.rs1] | 0) : "—";
   const r2 = readsSecond
-    ? secondRead + " · " + String(f.regs[id.i.rs2] | 0)
+    ? secondRead + " - " + String(f.regs[id.i.rs2] | 0)
     : "—";
   const destination = write ? "x" + wb!.i.rd : "—";
   const writtenData = write ? String(f.write | 0) : "—";
-  const rf = `r1 ${firstRead} · r2 ${secondRead} · wr ${destination} · wd ${writtenData}`;
+  const rf = `r1 ${firstRead} - r2 ${secondRead} - wr ${destination} - wd ${writtenData}`;
   const aluCode = ex
     ? ((
         {
-          and: "0000 · AND",
-          or: "0001 · OR",
-          sub: "0110 · SUB",
+          and: "0000 - AND",
+          or: "0001 - OR",
+          sub: "0110 - SUB",
           beq: "Resolved in ID",
         } as Record<string, string>
-      )[ex.i.operation] ?? "0010 · ADD")
+      )[ex.i.operation] ?? "0010 - ADD")
     : (f.bubbles[2] ?? "Empty");
   const parts: Part[] = [];
   function part(
@@ -221,7 +221,7 @@ export function Board({
     88,
     70,
     "oval",
-    fi.WB + " · " + fi.M + " · " + fi.EX,
+    fi.WB + " - " + fi.M + " - " + fi.EX,
   );
   part(
     "Control MUX",
@@ -258,7 +258,7 @@ export function Board({
     29,
     100,
     "mux",
-    operating ? f.sourceA + " · " + String(f.a | 0) : "Unused",
+    operating ? f.sourceA + " - " + String(f.a | 0) : "Unused",
   );
   part(
     "B MUX",
@@ -268,7 +268,7 @@ export function Board({
     29,
     100,
     "mux",
-    useB ? f.sourceB + " · " + String(f.b | 0) : "Unused",
+    useB ? f.sourceB + " - " + String(f.b | 0) : "Unused",
   );
   part("ALUSrc", ["M", "U", "X"], 915, 474, 28, 103, "mux", dx.EX);
   part(
@@ -291,7 +291,7 @@ export function Board({
     62,
     "rounded",
     operating
-      ? "A ← " + f.sourceA + (useB ? " · B ← " + f.sourceB : "")
+      ? "A ← " + f.sourceA + (useB ? " - B ← " + f.sourceB : "")
       : "No register operands in execution",
   );
   part(
@@ -323,7 +323,7 @@ export function Board({
     [
       "Exception unit",
       f.trap
-        ? f.trap.stage + " · " + f.trap.cause
+        ? f.trap.stage + " - " + f.trap.cause
         : f.requests.length
           ? "Pending"
           : "Idle",
@@ -420,7 +420,7 @@ export function Board({
       const height = latch.heights[index];
       const isControl = section === "WB" || section === "M" || section === "EX";
       part(
-        latch.name + " · " + section,
+        latch.name + " - " + section,
         isControl || (section === "PC" && latch.name !== "IF/ID")
           ? [section]
           : [],
@@ -527,7 +527,7 @@ export function Board({
   net(
     "Capture fetch PC",
     "PC bus",
-    "IF/ID · PC",
+    "IF/ID - PC",
     wirePath(fetchRoutes.capturePC),
     pc,
     capture,
@@ -535,7 +535,7 @@ export function Board({
   net(
     "Capture PC + 4",
     "PC+4 bus",
-    "IF/ID · PC + 4",
+    "IF/ID - PC + 4",
     wirePath(fetchRoutes.captureIncrement),
     pc4,
     capture,
@@ -543,7 +543,7 @@ export function Board({
   net(
     "Fetched word",
     "Instruction memory",
-    "IF/ID · Word",
+    "IF/ID - Word",
     "M254 460H272V530H293",
     fetch?.i.text ?? "Empty",
     capture,
@@ -551,31 +551,31 @@ export function Board({
   stage = 1;
   net(
     "Decode opcode",
-    "IF/ID · Word",
+    "IF/ID - Word",
     "Control",
     wirePath(decodeRoutes.opcode),
     f.ifIdWord === null
       ? "—"
-      : "[6:0] · " + (f.ifIdWord & 127).toString(2).padStart(7, "0"),
+      : "[6:0] - " + (f.ifIdWord & 127).toString(2).padStart(7, "0"),
   );
   net(
     "Read register 1",
-    "IF/ID · Word",
+    "IF/ID - Word",
     "Registers",
     wirePath(decodeRoutes.readOne),
-    "[19:15] · " + firstRead,
+    "[19:15] - " + firstRead,
   );
   net(
     "Read register 2",
-    "IF/ID · Word",
+    "IF/ID - Word",
     "Registers",
     wirePath(decodeRoutes.readTwo),
-    "[24:20] · " + secondRead,
+    "[24:20] - " + secondRead,
     readsSecond,
   );
   net(
     "Check sources",
-    "IF/ID · Word",
+    "IF/ID - Word",
     "Hazard detection",
     wirePath(decodeRoutes.hazardSources),
     fi.Decode,
@@ -586,10 +586,10 @@ export function Board({
     "PC",
     "M383 97H82V394",
     f.stall || f.saved
-      ? "PCWrite 0 · Hold"
+      ? "PCWrite 0 - Hold"
       : f.ifFlush
-        ? "PCWrite 1 · Redirect"
-        : "PCWrite 1 · Advance",
+        ? "PCWrite 1 - Redirect"
+        : "PCWrite 1 - Advance",
     !!f.stall,
     true,
   );
@@ -599,10 +599,10 @@ export function Board({
     "IF/ID",
     "M383 124H278V381H293",
     f.stall || f.saved
-      ? "IF/IDWrite 0 · Hold"
+      ? "IF/IDWrite 0 - Hold"
       : f.ifFlush
-        ? "IF/IDWrite 1 · Clear"
-        : "IF/IDWrite 1 · Capture",
+        ? "IF/IDWrite 1 - Clear"
+        : "IF/IDWrite 1 - Capture",
     !!f.stall,
     true,
   );
@@ -629,7 +629,7 @@ export function Board({
     "Control",
     "Control MUX",
     "M477 245H552",
-    fi.WB + " · " + fi.M + " · " + fi.EX,
+    fi.WB + " - " + fi.M + " - " + fi.EX,
     !zero,
     true,
   );
@@ -642,7 +642,7 @@ export function Board({
     net(
       "Capture " + k,
       "Control MUX",
-      "ID/EX · " + k,
+      "ID/EX - " + k,
       `M580 251H${rail}V${y}H646`,
       zero ? "Zero controls" : fi[k],
       true,
@@ -668,7 +668,7 @@ export function Board({
   net(
     "Capture r1",
     "r1 junction",
-    "ID/EX · Operands",
+    "ID/EX - Operands",
     wirePath(operandRoutes.captureR1),
     r1,
     advance && !branch,
@@ -676,44 +676,44 @@ export function Board({
   net(
     "Capture r2",
     "r2 junction",
-    "ID/EX · Operands",
+    "ID/EX - Operands",
     wirePath(operandRoutes.captureR2),
     r2,
     advance && !branch && readsSecond,
   );
   net(
     "Decode immediate",
-    "IF/ID · Word",
+    "IF/ID - Word",
     "Imm Gen",
     wirePath(decodeRoutes.immediate),
-    "[31:0] · " + fi.Word,
+    "[31:0] - " + fi.Word,
     !!id && ["beq", "lw", "sw", "addi"].includes(id.i.operation),
   );
   net(
     "Capture immediate",
     "Imm Gen",
-    "ID/EX · Decode",
+    "ID/EX - Decode",
     "M444 641H612V600H646",
     String(id?.i.immediate ?? 0),
     advance && !!id && ["lw", "sw", "addi"].includes(id.i.operation),
   );
   net(
     "Capture register and function fields",
-    "IF/ID · Word",
-    "ID/EX · Decode",
+    "IF/ID - Word",
+    "ID/EX - Decode",
     "M327 585H646",
     fi.Decode,
     advance && !branch,
   );
   net(
     "Capture destination",
-    "IF/ID · Word",
-    "ID/EX · rd",
+    "IF/ID - Word",
+    "ID/EX - rd",
     wirePath(decodeRoutes.destination),
     fi.rd,
     advance && !!id?.i.rd,
   );
-  net("Branch PC", "IF/ID · PC", "ALUo", "M327 325H490", fi.PC, branch);
+  net("Branch PC", "IF/ID - PC", "ALUo", "M327 325H490", fi.PC, branch);
   net(
     "Branch displacement",
     "Imm Gen",
@@ -783,7 +783,7 @@ export function Board({
   );
   net(
     "Decode PC",
-    "IF/ID · PC",
+    "IF/ID - PC",
     "Exception unit",
     "M327 325H366V31H837V80",
     fi.PC,
@@ -791,8 +791,8 @@ export function Board({
   );
   net(
     "Latch decoded PC",
-    "IF/ID · PC",
-    "ID/EX · PC",
+    "IF/ID - PC",
+    "ID/EX - PC",
     "M327 383H630V318H646",
     fi.PC,
     advance,
@@ -801,15 +801,15 @@ export function Board({
   const checkWord = store || ex?.i.operation === "lw";
   net(
     "Latch executed PC",
-    "ID/EX · PC",
-    "EX/MEM · PC",
+    "ID/EX - PC",
+    "EX/MEM - PC",
     "M680 309H1040V328H1080",
     dx.PC,
     operating && !f.exFlush,
   );
   net(
     "Execution PC",
-    "ID/EX · PC",
+    "ID/EX - PC",
     "Exception unit",
     "M680 309H772V123H814",
     dx.PC,
@@ -825,7 +825,7 @@ export function Board({
   );
   net(
     "Execution access type",
-    "ID/EX · M",
+    "ID/EX - M",
     "Exception unit",
     wirePath(executionControlRoutes.accessType),
     dx.M,
@@ -835,7 +835,7 @@ export function Board({
   stage = 3;
   net(
     "Memory PC",
-    "EX/MEM · PC",
+    "EX/MEM - PC",
     "Exception unit",
     "M1114 328H1200V15H962V80",
     xm.PC,
@@ -905,7 +905,7 @@ export function Board({
   net(
     "IF.Flush",
     "Control",
-    "IF/ID · Word",
+    "IF/ID - Word",
     "M391 254H356V198H-31V565H293",
     String(Number(f.ifFlush)),
     f.ifFlush,
@@ -950,7 +950,7 @@ export function Board({
   );
   net(
     "Check pending load",
-    "ID/EX · M",
+    "ID/EX - M",
     "Hazard detection",
     wirePath(executionControlRoutes.pendingLoad),
     dx.M,
@@ -959,7 +959,7 @@ export function Board({
   );
   net(
     "Check EX destination",
-    "ID/EX · rd",
+    "ID/EX - rd",
     "Hazard detection",
     "M680 698H694V51H478V85",
     dx.rd,
@@ -968,7 +968,7 @@ export function Board({
   );
   net(
     "Check MEM branch dependency",
-    "EX/MEM · rd",
+    "EX/MEM - rd",
     "Hazard detection",
     wirePath(resultRoutes.hazard),
     xm.rd,
@@ -978,7 +978,7 @@ export function Board({
   stage = 2;
   net(
     "WB controls",
-    "ID/EX · WB",
+    "ID/EX - WB",
     "EX write-back MUX",
     "M680 215H818V201H846",
     dx.WB,
@@ -987,7 +987,7 @@ export function Board({
   );
   net(
     "Memory controls",
-    "ID/EX · M",
+    "ID/EX - M",
     "EX memory MUX",
     wirePath(executionControlRoutes.memory),
     dx.M,
@@ -1007,7 +1007,7 @@ export function Board({
   net(
     "Propagate WB controls",
     "EX write-back MUX",
-    "EX/MEM · WB",
+    "EX/MEM - WB",
     "M874 216H1049V263H1080",
     f.exFlush ? "Zero controls" : dx.WB,
     operating || f.exFlush,
@@ -1016,7 +1016,7 @@ export function Board({
   net(
     "Propagate memory controls",
     "EX memory MUX",
-    "EX/MEM · M",
+    "EX/MEM - M",
     "M976 267H1018V293H1080",
     f.exFlush ? "Zero controls" : dx.M,
     operating || f.exFlush,
@@ -1024,15 +1024,15 @@ export function Board({
   );
   net(
     "Propagate destination",
-    "ID/EX · rd",
-    "EX/MEM · rd",
+    "ID/EX - rd",
+    "EX/MEM - rd",
     "M680 683H1080",
     dx.rd,
     operating && !!ex?.i.rd && !f.exFlush,
   );
   net(
     "Source tags",
-    "ID/EX · Decode",
+    "ID/EX - Decode",
     "Forwarding unit",
     wirePath(executionControlRoutes.sourceTags),
     dx.Decode,
@@ -1042,7 +1042,7 @@ export function Board({
 
   net(
     "Newest destination",
-    "EX/MEM · rd",
+    "EX/MEM - rd",
     "Forwarding unit",
     "M1114 696H1164V784H991",
     xm.rd,
@@ -1051,7 +1051,7 @@ export function Board({
   );
   net(
     "Newest write enable",
-    "EX/MEM · WB",
+    "EX/MEM - WB",
     "Forwarding unit",
     "M1114 260H1130V771H991",
     xm.WB,
@@ -1060,7 +1060,7 @@ export function Board({
   );
   net(
     "Older destination",
-    "MEM/WB · rd",
+    "MEM/WB - rd",
     "Forwarding unit",
     wirePath(resultRoutes.olderDestination),
     mw.rd,
@@ -1069,7 +1069,7 @@ export function Board({
   );
   net(
     "Older write enable",
-    "MEM/WB · WB",
+    "MEM/WB - WB",
     "Forwarding unit",
     wirePath(resultRoutes.olderEnable),
     mw.WB,
@@ -1081,7 +1081,7 @@ export function Board({
     "Forwarding unit",
     "A MUX",
     `M898 753V721H774V466H845V${452 + blockDepth}`,
-    operating ? selectBits[f.sourceA] + " · " + f.sourceA : "Unused",
+    operating ? selectBits[f.sourceA] + " - " + f.sourceA : "Unused",
     operating,
     true,
   );
@@ -1090,13 +1090,13 @@ export function Board({
     "Forwarding unit",
     "B MUX",
     `M922 753V702H846V${580 + blockDepth}`,
-    useB ? selectBits[f.sourceB] + " · " + f.sourceB : "Unused",
+    useB ? selectBits[f.sourceB] + " - " + f.sourceB : "Unused",
     useB,
     true,
   );
   net(
     "EX/MEM result bus",
-    "EX/MEM · Result",
+    "EX/MEM - Result",
     "Newest bus",
     wirePath(resultRoutes.forward),
     fromMemory === undefined
@@ -1108,7 +1108,7 @@ export function Board({
   );
   net(
     "WB source for bypass",
-    loadW ? "MEM/WB · Load" : "MEM/WB · Result",
+    loadW ? "MEM/WB - Load" : "MEM/WB - Result",
     "WB MUX",
     loadW ? "M1424 438H1504" : "M1424 470H1504",
     fromWriteBack === undefined ? "Unavailable" : String(fromWriteBack | 0),
@@ -1140,7 +1140,7 @@ export function Board({
     const mux = operand + " MUX";
     net(
       "Latched " + operand,
-      "ID/EX · Operands",
+      "ID/EX - Operands",
       mux,
       `M680 ${y}H831`,
       used ? String((operand === "A" ? ex!.a : ex!.b) | 0) : "Unused",
@@ -1185,7 +1185,7 @@ export function Board({
   );
   net(
     "Immediate operand",
-    "ID/EX · Decode",
+    "ID/EX - Decode",
     "ALUSrc",
     "M680 562H758V617H895V550H915",
     String(ex?.i.immediate ?? 0),
@@ -1194,14 +1194,14 @@ export function Board({
   net(
     "Store payload",
     "B MUX",
-    "EX/MEM · Store",
+    "EX/MEM - Store",
     "M860 530H872V593H1080",
     String(f.b | 0),
     store && !f.exFlush,
   );
   net(
     "ALUSrc select",
-    "ID/EX · EX",
+    "ID/EX - EX",
     "ALUSrc",
     "M680 277H800V320H929V474",
     dx.EX,
@@ -1210,7 +1210,7 @@ export function Board({
   );
   net(
     "ALU operation",
-    "ID/EX · EX",
+    "ID/EX - EX",
     "ALU Ctrl",
     wirePath(executionControlRoutes.operation),
     dx.EX,
@@ -1219,7 +1219,7 @@ export function Board({
   );
   net(
     "Function fields",
-    "ID/EX · Decode",
+    "ID/EX - Decode",
     "ALU Ctrl",
     wirePath(executionControlRoutes.functionFields),
     dx.Decode,
@@ -1246,7 +1246,7 @@ export function Board({
   net(
     "Execute result",
     "ALU",
-    "EX/MEM · Result",
+    "EX/MEM - Result",
     "M1033 447H1080",
     String(f.result | 0),
     operating && !f.exFlush,
@@ -1254,8 +1254,8 @@ export function Board({
   stage = 3;
   net(
     "WB control transfer",
-    "EX/MEM · WB",
-    "MEM/WB · WB",
+    "EX/MEM - WB",
+    "MEM/WB - WB",
     "M1114 272H1343V304H1390",
     xm.WB,
     !!mem?.i.rd && !blockMemory,
@@ -1263,7 +1263,7 @@ export function Board({
   );
   net(
     "Memory enables",
-    "EX/MEM · M",
+    "EX/MEM - M",
     "Data memory",
     "M1114 293H1252V374",
     xm.M,
@@ -1272,7 +1272,7 @@ export function Board({
   );
   net(
     "Data address",
-    "EX/MEM · Result",
+    "EX/MEM - Result",
     "Data memory",
     wirePath(resultRoutes.address),
     xm.Result,
@@ -1280,7 +1280,7 @@ export function Board({
   );
   net(
     "Write data",
-    "EX/MEM · Store",
+    "EX/MEM - Store",
     "Data memory",
     "M1114 593H1164V502H1200",
     xm.Store,
@@ -1289,23 +1289,23 @@ export function Board({
   net(
     "Loaded word",
     "Data memory",
-    "MEM/WB · Load",
+    "MEM/WB - Load",
     "M1310 438H1390",
     blockMemory ? "No transfer" : String(f.read | 0),
     loadM && !blockMemory,
   );
   net(
     "ALU result bypass",
-    "EX/MEM · Result",
-    "MEM/WB · Result",
+    "EX/MEM - Result",
+    "MEM/WB - Result",
     wirePath(resultRoutes.bypass),
     xm.Result,
     !loadM && !!mem?.i.rd,
   );
   net(
     "WB destination tag",
-    "EX/MEM · rd",
-    "MEM/WB · rd",
+    "EX/MEM - rd",
+    "MEM/WB - rd",
     wirePath(resultRoutes.destination),
     xm.rd,
     !!mem?.i.rd && !blockMemory,
@@ -1313,7 +1313,7 @@ export function Board({
   stage = 4;
   net(
     "MemtoReg",
-    "MEM/WB · WB",
+    "MEM/WB - WB",
     "WB MUX",
     "M1424 294H1519V394",
     mw.WB,
@@ -1322,7 +1322,7 @@ export function Board({
   );
   net(
     "Memory MUX input",
-    "MEM/WB · Load",
+    "MEM/WB - Load",
     "WB MUX",
     "M1424 438H1504",
     mw.Load,
@@ -1330,7 +1330,7 @@ export function Board({
   );
   net(
     "Arithmetic MUX input",
-    "MEM/WB · Result",
+    "MEM/WB - Result",
     "WB MUX",
     "M1424 470H1504",
     mw.Result,
@@ -1338,7 +1338,7 @@ export function Board({
   );
   net(
     "Register write enable",
-    "MEM/WB · WB",
+    "MEM/WB - WB",
     "Registers",
     wirePath(resultRoutes.writeEnable),
     mw.WB,
@@ -1347,7 +1347,7 @@ export function Board({
   );
   net(
     "Write register",
-    "MEM/WB · rd",
+    "MEM/WB - rd",
     "Registers",
     wirePath(resultRoutes.writeRegister),
     mw.rd,
@@ -1456,7 +1456,7 @@ export function Board({
                 data-control={s.control}
                 onClick={() => select(s.name)}
               >
-                <title>{s.name + " · " + s.value}</title>
+                <title>{s.name + " - " + s.value}</title>
                 {s.active && traced.has(s.name) && (
                   <path className="pd-trace" d={s.path} />
                 )}
@@ -1580,7 +1580,7 @@ export function Board({
                   {f.result | 0}
                 </text>
                 <text x="999" y="573" className="pd-code">
-                  {aluCode.split(" · ")[0]}
+                  {aluCode.split(" - ")[0]}
                 </text>
                 {immediate && (
                   <text x="878" y="612" textAnchor="end">
@@ -1615,12 +1615,12 @@ export function Board({
                           {input +
                             " input to " +
                             operand +
-                            " MUX · " +
+                            " MUX - " +
                             (word === undefined
                               ? "No usable result"
                               : String(word | 0))}
                         </title>
-                        {selectBits[input]} ·{" "}
+                        {selectBits[input]} -{" "}
                         {word === undefined ? "—" : word | 0}
                       </text>
                     ));
@@ -1666,7 +1666,7 @@ export function Board({
           {parts.map((p) => {
             const { x, y, w, h } = p;
             const latch = latches.find((l) =>
-              p.name.startsWith(l.name + " · "),
+              p.name.startsWith(l.name + " - "),
             );
             return (
               <g
@@ -1677,13 +1677,13 @@ export function Board({
                   selectedSignal?.from === p.name ||
                   selectedSignal?.to === p.name
                 }
-                data-register={latch?.name === picked.split(" · ")[0]}
+                data-register={latch?.name === picked.split(" - ")[0]}
                 data-on={
                   active.has(p.name) || !!(latch && active.has(latch.name))
                 }
                 onClick={() => select(p.name)}
               >
-                <title>{p.name + " · " + p.value}</title>
+                <title>{p.name + " - " + p.value}</title>
                 <UnitBody shape={p.shape} x={x} y={y} w={w} h={h} />
                 {p.name === "Registers" && (
                   <g className="pd-register-labels">
@@ -1691,13 +1691,13 @@ export function Board({
                       Register file
                     </text>
                     <text x={x + 7} y={y + 48}>
-                      r1 · {firstRead}
+                      r1 - {firstRead}
                     </text>
                     <text x={x + 7} y={y + 69}>
-                      r2 · {secondRead}
+                      r2 - {secondRead}
                     </text>
                     <text x={x + 7} y={y + 98}>
-                      wr · {destination}
+                      wr - {destination}
                     </text>
                     <text x={x + 7} y={y + 120}>
                       wd
@@ -1752,7 +1752,7 @@ export function Board({
         <output>
           {selectedSignal && (
             <b>
-              {selectedSignal.from} → {selectedSignal.to} ·{" "}
+              {selectedSignal.from} → {selectedSignal.to} -{" "}
             </b>
           )}
           {detail ||

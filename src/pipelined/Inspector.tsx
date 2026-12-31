@@ -38,7 +38,7 @@ export function Inspector({
   notes: ReturnType<typeof explain>;
 }) {
   const [, id, , mem, wb] = f.slots;
-  const [name, field] = picked.split(" · ");
+  const [name, field] = picked.split(" - ");
   const stage = Math.max(0, sections.indexOf(name));
   const controls =
     f.saved || f.stall ? "Hold" : f.ifFlush ? "Redirect" : "Advance";
@@ -56,7 +56,7 @@ export function Inspector({
           <button
             key={label}
             aria-pressed={stage === k}
-            onClick={() => select(k ? label + " · " + groups[k][0] : "")}
+            onClick={() => select(k ? label + " - " + groups[k][0] : "")}
           >
             {label}
           </button>
@@ -151,14 +151,14 @@ export function Inspector({
             <p>{notes.hazard}</p>
             <dl>
               {[
-                ["PCWrite", Number(!f.stall && !f.saved) + " · " + controls],
+                ["PCWrite", Number(!f.stall && !f.saved) + " - " + controls],
                 [
                   "IF/IDWrite",
                   f.saved || f.stall
-                    ? "0 · Hold"
+                    ? "0 - Hold"
                     : f.ifFlush
-                      ? "1 · Clear word"
-                      : "1 · Capture",
+                      ? "1 - Clear word"
+                      : "1 - Capture",
                 ],
                 [
                   "Control MUX",

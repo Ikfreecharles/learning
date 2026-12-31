@@ -5,7 +5,7 @@ export function fields(slot: Slot | null, bubble: Frame["bubbles"][number]) {
   if (!slot)
     return {
       WB: "RegWrite 0",
-      M: "MemRead 0 · MemWrite 0",
+      M: "MemRead 0 - MemWrite 0",
       EX: "No operation",
       PC: "—",
       "PC + 4": "—",
@@ -38,16 +38,16 @@ export function fields(slot: Slot | null, bubble: Frame["bubbles"][number]) {
         ? String(i.immediate)
         : "—",
     Function: i.operation.toUpperCase(),
-    WB: `RegWrite ${Number(!store && !branch)} · MemtoReg ${store || branch ? "—" : load ? 0 : 1}`,
-    M: `MemRead ${Number(load)} · MemWrite ${Number(store)}`,
-    EX: `ALUSrc ${Number(load || store || i.operation === "addi")} · ALUOp ${load || store || i.operation === "addi" ? "00" : branch ? "—" : "10"}`,
+    WB: `RegWrite ${Number(!store && !branch)} - MemtoReg ${store || branch ? "—" : load ? 0 : 1}`,
+    M: `MemRead ${Number(load)} - MemWrite ${Number(store)}`,
+    EX: `ALUSrc ${Number(load || store || i.operation === "addi")} - ALUOp ${load || store || i.operation === "addi" ? "00" : branch ? "—" : "10"}`,
     PC: hex(i.pc),
     "PC + 4": hex(i.pc + 4),
     Word: hex(encode(i)),
     Operands: branch
       ? "Unused"
-      : `A ${slot.a | 0} · B ${second ? slot.b | 0 : "—"}`,
-    Decode: `rs1 x${i.rs1} · rs2 ${load || i.operation === "addi" ? "—" : "x" + i.rs2} · immediate ${i.immediate} · function ${i.operation.toUpperCase()}`,
+      : `A ${slot.a | 0} - B ${second ? slot.b | 0 : "—"}`,
+    Decode: `rs1 x${i.rs1} - rs2 ${load || i.operation === "addi" ? "—" : "x" + i.rs2} - immediate ${i.immediate} - function ${i.operation.toUpperCase()}`,
     Result: branch
       ? "—"
       : load || store

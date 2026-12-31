@@ -517,7 +517,7 @@ const BASE_NETS: Net[] = [
     via: [],
     stage: 2,
     kind: "data",
-    label: "A · rs1",
+    label: "A - rs1",
     at: [788, 480],
     when: "always",
   },
@@ -557,7 +557,7 @@ const BASE_NETS: Net[] = [
     ],
     stage: 2,
     kind: "data",
-    label: "store data · rs2",
+    label: "store data - rs2",
     at: [990, 675],
     when: "store",
   },
@@ -730,16 +730,16 @@ export function port(id: string): Port {
 }
 export function netLabel(net: Net, trace: Trace): string {
   if (net.id === "function")
-    return `${trace.aluControl} · ${trace.aluOperation.toUpperCase()}`;
+    return `${trace.aluControl} - ${trace.aluOperation.toUpperCase()}`;
   if (net.id === "memread") return `MemRead (${trace.controls.memRead})`;
   if (net.id === "memwrite") return `MemWrite (${trace.controls.memWrite})`;
-  if (net.id === "read-a") return `A · x${trace.instruction.rs1}`;
+  if (net.id === "read-a") return `A - x${trace.instruction.rs1}`;
   if (net.id === "read-b")
     return trace.format === "I" ? "rs2 unused" : `x${trace.instruction.rs2}`;
   if (net.id === "store")
     return trace.format === "I"
       ? "store data unused"
-      : `store data · x${trace.instruction.rs2}`;
+      : `store data - x${trace.instruction.rs2}`;
   return net.label;
 }
 export function netUsed(net: Net, t: Trace): boolean {

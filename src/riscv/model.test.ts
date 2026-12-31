@@ -166,7 +166,7 @@ test("the 4-bit ALUControl output is decoded separately from the 2-bit ALUOp req
     );
     assert.equal(
       netLabel(functionWire, trace),
-      `${expected[operation.id]} · ${trace.aluOperation.toUpperCase()}`,
+      `${expected[operation.id]} - ${trace.aluOperation.toUpperCase()}`,
     );
   }
   for (const operation of ["lw", "sw", "addi"] as const)
@@ -453,7 +453,7 @@ test("separate memory control wires carry the selected instruction's independent
   const edited = traceOf({ ...REFERENCE, rs1: 17, rs2: 29 }, INITIAL);
   assert.equal(
     netLabel(NETS.find((net) => net.id === "read-a")!, edited),
-    "A · x17",
+    "A - x17",
   );
   assert.equal(
     netLabel(NETS.find((net) => net.id === "read-b")!, edited),
@@ -464,7 +464,7 @@ test("separate memory control wires carry the selected instruction's independent
       NETS.find((net) => net.id === "store")!,
       traceOf({ ...instructionFor("sw"), rs2: 29 }, INITIAL),
     ),
-    "store data · x29",
+    "store data - x29",
   );
 });
 

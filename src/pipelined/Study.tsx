@@ -148,9 +148,9 @@ export function PipelinedStudy() {
                 <option value={n} key={n}>
                   {n + 1}
                   {frames[n].trap
-                    ? " · Trap"
+                    ? " - Trap"
                     : frames[n].ifFlush
-                      ? " · Branch"
+                      ? " - Branch"
                       : ""}
                 </option>
               ))}

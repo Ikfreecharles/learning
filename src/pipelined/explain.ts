@@ -117,7 +117,7 @@ export function explain(f: Frame, previous?: Frame) {
   let detail = "The remaining instructions pass through the final stages.";
   if (f.trap) {
     const { stage, reason, pc, cause } = f.trap;
-    title = stage + " · " + reason;
+    title = stage + " - " + reason;
     detail =
       (f.requests.length > 1 ? "The oldest fault wins. " : "") +
       "Save " +

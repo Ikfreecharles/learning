@@ -213,12 +213,12 @@ export const PARTS: Array<{ id: PartId; name: string; text: string }> = [
   },
   {
     id: "plus4",
-    name: "ALUi · PC + 4",
+    name: "ALUi - PC + 4",
     text: "A dedicated ALU adds 4 to the current PC. All instructions in this RV32I subset occupy four bytes. Address arithmetic keeps the low 32 bits.",
   },
   {
     id: "branch-add",
-    name: "ALUo · branch address",
+    name: "ALUo - branch address",
     text: "Adds the current PC and the signed B-format byte offset. BEQ chooses this target only when its two source words are equal. PC+4 remains the alternative.",
   },
   {
@@ -597,7 +597,7 @@ export function controlsOf(trace: Trace): Control[] {
       name: "ALUControl",
       value: trace.aluControl,
       part: "alu",
-      explanation: `${trace.aluOperation.toUpperCase()} · 4-bit output from ALU Control to the execution ALU. This circuit's encoding convention.`,
+      explanation: `${trace.aluOperation.toUpperCase()} - 4-bit output from ALU Control to the execution ALU. This circuit's encoding convention.`,
     },
     {
       name: "MemRead",
