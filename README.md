@@ -1,15 +1,37 @@
-# Learning
+# Anatomy — Interactive processor studies
 
-## 01 · Single-cycle RISC-V datapath
+Study 01 (RISC-V) opens by default. The shared navigation also opens Study 02 (pipeline timing, `/#pipeline`) and Study 03 (single-issue pipelined datapath, `/#pipelined`).
 
-Build an instruction and follow its data and control signals through the processor. Select a component to inspect it, edit a register or memory word, then step to the clock edge to see what changes.
+Run `npm install` and `npm run dev` to preview. Run `npm test` for the model and geometry checks and `npm run build` for type checking and the production bundle.
 
-## 02 · Pipeline timing
+The router in `src/App.tsx` wraps every study in the shared `src/Page.tsx` component, including the loading state. `src/styles.css` owns the common 1800px page width, 28px side gutters (16px on phones), and compact header padding. Existing studies and future routes inherit this container automatically; study roots do not define their own page width or outer padding.
 
-Choose **02 Pipeline** or open `/#pipeline` to follow five instructions across nine clock cycles. Select a clock column to see concurrent work, a hardware block to inspect one stage, or a pipeline register to follow its data into the next cycle. Play the sequence or step through it manually.
+## Study 01 — RISC-V datapath
 
-## Run locally
+Open `/#riscv` or choose **RISC-V** in the header. The selector contains exactly **AND, OR, ADD, SUB, LW, SW, BEQ and ADDI**. Choose register indices, enter decimal/hex source words, and edit a signed immediate when applicable. The word and bit-field layout update for R, I, S or B format. Select a field to inspect its destination.
 
-Use Node.js 24 or later. Run `npm ci`, then `npm run dev` and open the local address printed by Vite. Run `npm test` for the instruction, state and geometry checks. Use `npm run build` to type-check and create the production bundle.
+The rebuilt diagram uses square ordinary components, conventional notched symbols for all three ALUs, trapezoid multiplexers, and a D-shaped branch AND gate. Data paths use solid black/grey lines, controls use dashed lines, and unused paths are very light grey. The write-back MUX's **first/upper input 0 receives memory read data**, while its **second/lower input 1 receives the ALU result**. LW selects 0; arithmetic selects 1; SW and BEQ disable register write, making this select a don't-care. PC+4 and both execution-ALU inputs have straight aligned connections. The ALU-result lane sits below store data with visible separation. Connectors have destination arrowheads and plain tails. Black dots mark only shared-source branch junctions. Unrelated crossings stay continuous and electrically separate without a dot.
 
-The [model notes](docs/riscv-datapath.md) cover the supported instructions, control signals and memory assumptions. The drawing primitives come from [Anatomy](https://github.com/wheresryan22/anatomy) and are distributed under the [included MIT license](kit/LICENSE).
+Step through fetch, decode, read, execute, routing and the clock edge, or play the walkthrough. Checkpoint buttons and adjacent Back/Next buttons select the step; Escape pauses. The whole diagram fits its frame without horizontal scrolling. The full-width heading sits above the instruction builder; the redundant introduction and operation list are removed. Compact bit fields put labels and ranges on one line, for example `funct7 [31:25]`. All instruction selectors, source values and any immediate share one responsive form grid. Checkpoints, playback buttons and readouts stay grouped at the left; each explanation sits below its subheading. The register grid shows 12 cells per row on wide screens. The redundant notes, propagation slider, diagram caption and on-page About section are removed; model scope and references remain in `docs/riscv-datapath.md`. The drawing uses the full frame, including the formerly empty side margins: extra desktop width expands routing columns while preserving component proportions and diagram height. Below 900px of available drawing width, components fold into a three-column layout with routes around their bounds. Diagram text stays at least 13px; narrow views omit wire labels and secondary captions, with signal names and values available in the inspection/control panels. Reduced motion retains manual controls. The six checkpoints explain propagation within one logical cycle, not separate cycles or measured gate delays.
+
+An editable eight-word memory window spans 0x00002000–0x0000201C, with x8 initially pointing at its beginning. LW reads the calculated address; SW stores the old rs2 word at the edge. BEQ subtracts the sources and selects PC plus the signed byte offset only when equal. ADDI adds a sign-extended 12-bit immediate. R-type function fields wire directly to ALU Control; immediate bits do not become an R-type funct7. The 32-register panel and memory panel show before/after snapshots. Sources use the old state even when rd aliases them; x0 discards writes, arithmetic wraps to 32 bits, and PC/register/memory updates commit together at the endpoint. Replay reconstructs the same example rather than running another instruction.
+
+This teaching environment stops misaligned/unmapped word accesses and taken BEQ targets not aligned to four bytes without committing partial state. Loads into x0 still perform access checks. A not-taken branch does not fault on target alignment. Trap-handler CSR state, other instructions, caches and hardware delays are outside the model. Control codes are circuit conventions, not ISA-required internal encodings.
+
+`src/riscv/model.ts` owns encoding, decoding, control and state; `geometry.ts`/`Datapath.tsx` render with the unchanged reviewed Anatomy library; `RiscvStudy.tsx` supplies interaction. The study loads separately. Tests check official instruction words, signed immediate reconstruction, independent BigInt arithmetic, load/store/BEQ effects, aliases, x0, fault atomicity, wrapping and symbol/port topology, responsive route bounds and connectivity. See [model scope and references](docs/riscv-datapath.md). No dependencies were added.
+
+The 2-bit ALUOp input and 4-bit ALUControl output are displayed separately. This teaching circuit adopts `0000` AND, `0001` OR, `0010` ADD and `0110` SUB. The decoded output drives the model operation and appears beside the ALU control wire, inside the decoded control block, and in the control panel. These are internal design conventions, not ISA instruction encodings.
+
+MemRead and MemWrite use independent control-unit outputs, routes and data-memory inputs. Their labels show the current 0/1 values: LW enables only MemRead, SW enables only MemWrite, and the other six operations drive both low. The register file has separate rs1, rs2 and rd selection connections with instruction-specific register labels. Zero leaves the execution ALU’s right edge above its result output; Address and Write data label the corresponding component inputs. Wire and text masking have been removed so crossings stay continuous.
+
+The page background is #fff and the application palette is neutral black/grey throughout. The RISC-V heading uses one Georgia style and wraps naturally. Heading families use Georgia; former IBM Plex Mono roles use Arial; body and buttons use 13px text, with a 13px minimum in application stylesheet font declarations. Kit colour/font defaults are overridden by application CSS without changing reviewed library files.
+
+## Drawing library and provenance
+
+Seven source files in `kit/` are unchanged copies from the nested Anatomy repository at commit `454a0ef`: the TypeScript/ESM core, CSS, two React files, the round-part builder, and the hose builder. The MIT license is included at `kit/LICENSE`. The TypeScript declaration sidecars for the two ESM builders are local additions with explicit API types.
+
+The implementation follows the author's README and the API, React, craft, and motion documentation: static geometry is computed once, moving geometry is rebuilt with the kit, assemblies render in depth order, and the kit's `follow`/`useLoop` helpers manage motion. The animation loop wakes when its target changes so continuously updated timelines keep moving.
+
+Preview uses the normal Vite development server. The Anatomy skill is not installed. The capture, drive, lines, turn-check, and publish scripts are not executed or included in application commands. The nested repository's staged deletions are preserved.
+
+Vite emits a harmless warning about ignoring the upstream React file's `use client` directive in this client-side application; TypeScript and the production build pass.
