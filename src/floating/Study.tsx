@@ -24,20 +24,20 @@ function Fields({ word, register }: { word: Word; register: number }) {
   return (
     <div className="float-explain" aria-live="polite">
       <div>
-        <b>Sign · bit 31</b>
+        <b>Sign - bit 31</b>
         <p>{sign} → {sign ? "negative" : "positive"}</p>
         <small>{word.kind === "NaN" ? "The sign has no numeric meaning for NaN." :
           "The sign bit multiplies the magnitude by " + (sign ? "−1." : "+1.")}</small>
       </div>
       <div>
-        <b>Exponent · bits 30–23</b>
+        <b>Exponent - bits 30–23</b>
         <p>{word.digits.slice(1, 9)}<sub>2</sub> = {field}</p>
         <small>{special ? "All ones reserve this word for infinity or NaN." :
           field ? <>Subtract the bias of 127. The power is {field} − 127 = {exponent}.</> :
           "An all-zero exponent field uses the minimum normal power, −126."}</small>
       </div>
       <div>
-        <b>Fraction · bits 22–0</b>
+        <b>Fraction - bits 22–0</b>
         <p>{special ? (fraction ? "Nonzero fraction → NaN" : "Zero fraction → infinity") :
           <>{fraction} / 2<sup>23</sup> = {fraction / 2 ** 23}</>}</p>
         <small>{special ? "There is no finite significand." :
@@ -45,7 +45,7 @@ function Fields({ word, register }: { word: Word; register: number }) {
           "The leading bit is 0 for zero and subnormal numbers."}</small>
       </div>
       <div>
-        <b>Value of f{register} · {word.kind}</b>
+        <b>Value of f{register} - {word.kind}</b>
         <p>{special || word.zero ? word.decimal :
           <Scientific digits={word.significand} power={exponent} negative={!!sign} />}</p>
         <small>{special ? "This encoding has no finite decimal value." : word.zero ? "Signed zero" :
@@ -133,7 +133,7 @@ function Arithmetic({ a, b, op, result, work }: SetupForCalculation) {
         <h3>Round and store</h3>
         <div>
           <div>f3 = {number(result)}</div>
-          <div>{result.decimal} · {result.hex}</div>
+          <div>{result.decimal} - {result.hex}</div>
         </div>
         <p>{result.special ? "The result exceeds the single-precision range and rounds to infinity." :
           rounded.exact ? "The result fits exactly. No nonzero bits are discarded." :
@@ -186,15 +186,15 @@ export default function FloatingStudy() {
             </select>
           </label>
           {(["a", "b"] as const).map((key, index) =>
-            <label key={key}>Operand · f{index + 1}
+            <label key={key}>Operand - f{index + 1}
               <input value={setup[key]} spellCheck={false} aria-invalid={(index ? right : left) === null}
                 maxLength={180} onFocus={() => setSelected(index)}
                 onChange={event => setSetup({ ...setup, [key]: event.target.value })} />
             </label>)}
-          <div><span>Result · f3</span><output>{trace?.result.decimal ?? "—"}</output></div>
+          <div><span>Result - f3</span><output>{trace?.result.decimal ?? "—"}</output></div>
           <button onClick={() => { setSetup(examples[0]); setSelected(0); }}>Reset</button>
         </section>
-        {a && b && trace ? <>
+        {a && b && trace ? <div className="float-grid">
           <section className="float-section">
             <div className="float-heading">
               <h2>IEEE 754 single precision</h2>
@@ -202,8 +202,8 @@ export default function FloatingStudy() {
             </div>
             <div className="float-layout">
               <div className="float-row float-labels" aria-hidden="true">
-                <span>Register</span><span>Sign</span><span>Exponent · 8 bits</span>
-                <span>Fraction · 23 bits</span><span>Hexadecimal</span>
+                <span>Register</span><span>Sign</span><span>Exponent - 8 bits</span>
+                <span>Fraction - 23 bits</span><span>Hexadecimal</span>
               </div>
               {words.map((word, i) =>
                 <div className="float-row" key={i}>
@@ -235,13 +235,10 @@ export default function FloatingStudy() {
             <div className="float-heading"><h2>Arithmetic step by step</h2><code>{asm}</code></div>
             <Arithmetic a={a} b={b} op={setup.op} {...trace} />
           </section>
-        </> : <p role="alert">Enter a decimal number or a 32-bit hexadecimal word such as 0x3F800000.</p>}
+        </div> : <p role="alert">Enter a decimal number or a 32-bit hexadecimal word such as 0x3F800000.</p>}
         <footer>
           <p>The RISC-V F extension uses 32-bit operands here. Decimal inputs and results round to nearest, ties to even (rne).
             An ellipsis marks a shortened binary expansion.</p>
-          <a href="https://www.oreilly.com/library/view/computer-organization-and/9780128122761/xhtml/chp003.xhtml">
-            Computer Organization and Design, RISC-V Edition §3.5</a> ·{" "}
-          <a href="https://docs.riscv.org/reference/isa/unpriv/f-st-ext.html">RISC-V F extension</a>
         </footer>
       </main>
     </div>

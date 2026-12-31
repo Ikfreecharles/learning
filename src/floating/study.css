@@ -3,15 +3,16 @@
   color: #141414;
 }
 .float-study .study-switch { flex-wrap: wrap; }
+.float-study main { container-type: inline-size; }
 .float-study .header-divider, .float-study .header-tagline { display: none; }
-.float-title, .float-heading {
+.float-title {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
   gap: 1.2rem;
+  padding: 2rem 0;
 }
-.float-title { padding: 2rem 0; }
 .float-title .eyebrow { margin-bottom: 1rem; color: #555; }
 .float-title h1 {
   font-size: clamp(2.2rem, 0.8rem + 2.25vw, 3.25rem);
@@ -53,12 +54,27 @@
   overflow-wrap: anywhere;
 }
 .float-inputs input[aria-invalid="true"] { border: 2px solid #111; }
-.float-section { padding: 2.3rem 0; }
-.float-section + .float-section { border-top: 1px solid var(--rule); }
+.float-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 13fr) minmax(0, 7fr);
+  gap: 3rem;
+  padding: 2.3rem 0;
+}
+/* HTML bits and calculations need the same scale that the SVG viewBox applies. */
+.float-layout, .float-explain, .float-method, .float-special, .float-heading code {
+  font-size: var(--flowchart-font-size);
+  letter-spacing: -0.04em;
+}
+@supports (font-size: calc(1rem * (1cqw / 1px))) {
+  .float-layout, .float-explain, .float-method, .float-special, .float-heading code {
+    font-size: calc(var(--flowchart-font-size) * (var(--flowchart-unit) / 1px));
+  }
+}
 .float-heading {
-  align-items: baseline;
-  color: #555;
+  display: grid;
+  gap: 0.8rem;
   margin-bottom: 1.6rem;
+  color: #555;
 }
 .float-heading h2 {
   margin: 0;
@@ -73,13 +89,12 @@
 }
 .float-row {
   display: grid;
-  grid-template-columns: 7rem minmax(3.6rem, 1fr) 8fr 23fr 11rem;
+  grid-template-columns: 5.5em 3em 8fr 23fr 7.6em;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.6rem;
   text-align: center;
 }
 .float-labels {
-  font-size: 1.06rem;
   color: #555;
   margin-bottom: 0.3rem;
 }
@@ -93,7 +108,6 @@
   min-width: 0;
   gap: 1px;
   background: #fff;
-  font-size: 1.35rem;
 }
 .float-field :is(button, span) {
   flex: 1 1 0;
@@ -118,7 +132,7 @@
 }
 .float-explain {
   display: grid;
-  grid-template-columns: 0.75fr 1fr 1.3fr 1.3fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: 2rem;
   gap: 2rem;
   overflow-wrap: anywhere;
@@ -126,11 +140,10 @@
 .float-explain b { font-weight: 500; }
 .float-explain p {
   margin: 0.8rem 0;
-  font-size: 1.35rem;
 }
 .float-explain small {
   color: #555;
-  font-size: 1.08rem;
+  font-size: inherit;
 }
 .float-method {
   margin: 0;
@@ -141,16 +154,15 @@
 .float-method li {
   counter-increment: step;
   display: grid;
-  grid-template-columns: minmax(22rem, 1fr) minmax(0, 1.5fr) minmax(0, 1.65fr);
-  gap: 2rem;
-  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem 2rem;
   border-top: 1px solid var(--rule);
-  padding: 1.6rem 0;
+  padding: 1.2rem 0;
   overflow-wrap: anywhere;
 }
 .float-method h3 {
   font-weight: 500;
-  font-size: 1.2rem;
+  font-size: inherit;
   margin: 0;
 }
 .float-method h3::before {
@@ -161,9 +173,12 @@
 .float-method li > div {
   display: grid;
   gap: 0.5rem;
-  font-size: 1.37rem;
 }
-.float-method p { margin: 0; color: #555; }
+.float-method p {
+  grid-area: 1 / 2 / 3;
+  margin: 0;
+  color: #555;
+}
 .float-study :is(sup, sub) { font-size: 0.75em; }
 .float-sum {
   width: fit-content;
@@ -185,22 +200,21 @@
   padding: 1.6rem 0 2.6rem;
   font-size: 1.07rem;
 }
-.float-study footer p { margin: 0 0 1rem; }
-.float-study footer a { color: inherit; }
+.float-study footer p { margin: 0; }
+@container (width < 112rem) {
+  .float-grid { grid-template-columns: minmax(0, 1fr); gap: 2.3rem; }
+  .float-section + .float-section { border-top: 1px solid var(--rule); padding-top: 2.3rem; }
+}
 @media (max-width: 1000px) {
-  .float-explain { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .float-inputs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .float-inputs > div { grid-column: span 2; }
-  .float-method li { grid-template-columns: 1fr 1fr; gap: 1.3rem; }
-  .float-method h3 { grid-column: 1 / -1; }
-  .float-row { grid-template-columns: 5.6rem 3.3rem 8fr 23fr 9rem; gap: 0.6rem; }
 }
 @media (max-width: 760px) {
   .float-row { grid-template-columns: 1fr 3fr; }
   .float-labels { display: none; }
   .float-layout { gap: 1.5rem; }
   .float-row code { grid-area: 1 / 2; text-align: end; }
-  .float-field { flex-wrap: wrap; font-size: 1.1rem; }
+  .float-field { flex-wrap: wrap; }
   .float-field::before {
     content: attr(data-field);
     width: 100%;
@@ -210,6 +224,7 @@
   .float-field[data-field="Fraction"] { grid-column: 1 / -1; }
   .float-row:last-child { padding-top: 1.5rem; }
   .float-method li { grid-template-columns: minmax(0, 1fr); }
+  .float-method p { grid-area: auto; }
 }
 @media (max-width: 540px) {
   .float-inputs { grid-template-columns: 1fr 1fr; gap: 1rem; }
