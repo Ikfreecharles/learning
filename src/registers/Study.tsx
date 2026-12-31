@@ -46,7 +46,7 @@ export default function RegisterStudy() {
             const next = risingEdge(t);
             setWords(next);
             setEdge({ count: edge.count + 1, message: blocked ? `${blocked} No write.` :
-              `x${wr} · ${hex(words[wr])} → ${hex(next[wr])}` });
+              `x${wr} - ${hex(words[wr])} → ${hex(next[wr])}` });
           }}>
             <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">
               <path d="M0 12H5V2H15V12H20" fill="none" stroke="currentColor" strokeWidth="1.5" />

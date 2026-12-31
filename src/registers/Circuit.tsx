@@ -1,6 +1,7 @@
 import type { Flat } from "../../kit/iso-kit";
 import { Solid } from "../../kit/react/draw";
 import { extrudeBlock } from "../datapathArt";
+import { Flowchart } from "../Flowchart";
 import { bits, hex } from "../riscv/model";
 import type { Signals } from "./model";
 
@@ -27,7 +28,7 @@ function Wire({ d, active = true, control = false, arrow = true }: {
 
 export function Interface({ t }: { t: Signals }) {
   return (
-    <svg className="alu-circuit rf-box" viewBox="0 0 462 334" textAnchor="middle"
+    <Flowchart className="alu-circuit rf-box" viewBox="0 0 462 334"
       role="img" aria-label={`Three 5-bit addresses, one 32-bit write input and two 32-bit read outputs. Read 1 returns ${hex(t.read1)} from x${t.r1}. Read 2 returns ${hex(t.read2)} from x${t.r2}. Write address x${t.wr}. RegWrite ${Number(t.regWrite)}.`}>
       <defs>
         {["rf-arrow", "rf-muted"].map(id =>
@@ -37,7 +38,7 @@ export function Interface({ t }: { t: Signals }) {
           </marker>)}
       </defs>
       <Solid paths={box} tone="mid" crease="lo" />
-      <text x="231" y="22">RegWrite · {Number(t.regWrite)}</text>
+      <text x="231" y="22">RegWrite - {Number(t.regWrite)}</text>
       <Wire d="M231 30V56" control active={t.regWrite} />
       <text x="231" y="160" className="alu-selected">Register file</text>
       <text x="231" y="181" className="alu-caption">32 × 32 bits</text>
@@ -47,8 +48,8 @@ export function Interface({ t }: { t: Signals }) {
         const active = name !== "wd" || (t.enable[t.wr] && t.data !== null);
         return (
           <g key={name}>
-            <text x="18" y={y - 10} textAnchor="start" className={active ? "" : "alu-muted"}>{value}</text>
-            <Wire d={`M18 ${y}H156`} active={active} />
+            <text x="8" y={y - 10} textAnchor="start" className={active ? "" : "alu-muted"}>{value}</text>
+            <Wire d={`M8 ${y}H156`} active={active} />
             <path className={active ? "alu-wire" : "alu-wire alu-muted"} d={`M127 ${y + 6}l10 -12`} />
             <text x="132" y={y - 11} className="alu-caption">{name === "wd" ? 32 : 5}</text>
             <text x="167" y={y + 5} textAnchor="start">{name}</text>
@@ -70,14 +71,14 @@ export function Interface({ t }: { t: Signals }) {
       <path d="M222 278L231 268L240 278" className="alu-wire" />
       <Wire d="M231 304V281" control />
       <text x="231" y="324">Clock ↑</text>
-    </svg>
+    </Flowchart>
   );
 }
 
 export function Architecture({ t }: { t: Signals }) {
   const write = t.enable[t.wr] && t.data !== null;
   return (
-    <svg className="alu-circuit rf-architecture" viewBox="-12 -10 940 560" textAnchor="middle"
+    <Flowchart className="alu-circuit rf-architecture" viewBox="-12 -10 940 560"
       role="img" aria-labelledby="rf-title rf-desc">
       <title id="rf-title">Register file with a write decoder and two read multiplexers</title>
       <desc id="rf-desc">
@@ -89,7 +90,7 @@ export function Architecture({ t }: { t: Signals }) {
       <Solid paths={decoder} tone="mid" crease="lo" />
       <text x="134" y="281">5 to 32</text>
       <text x="134" y="302" className="alu-selected">Decoder</text>
-      <text x="34" y="231">wr · x{t.wr}</text>
+      <text x="34" y="231">wr - x{t.wr}</text>
       <text x="34" y="255" className="alu-selected">{bits(t.wr, 5)}</text>
       <Wire d="M0 270H90" />
 
@@ -99,9 +100,9 @@ export function Architecture({ t }: { t: Signals }) {
       <text x="160" y="76" textAnchor="end" className={t.decoded[0] ? "alu-selected" : "alu-muted"}>0</text>
       <text x="175" y="53" className="alu-caption">Unused</text>
 
-      <text x="222" y="13">RegWrite · {Number(t.regWrite)}</text>
+      <text x="222" y="13">RegWrite - {Number(t.regWrite)}</text>
       <Wire d="M222 20V431" control active={t.regWrite} arrow={false} />
-      <text x="325" y="13" textAnchor="start">wd · {t.data === null ? "—" : hex(t.data)}</text>
+      <text x="325" y="13" textAnchor="start">wd - {t.data === null ? "—" : hex(t.data)}</text>
       <Wire d="M325 20V454" arrow={false} active={write} />
       <path className={write ? "alu-wire" : "alu-wire alu-muted"} d="M319 62l12 -12" />
       <text x="349" y="60" className="alu-caption">32</text>
@@ -140,7 +141,7 @@ export function Architecture({ t }: { t: Signals }) {
                   <text x="392" y="5" className="alu-caption">D</text>
                   <path d="M378 10L387 17L378 24" className="alu-wire" />
                 </>}
-                <text x="470" y="-6" className="alu-selected">{index === 0 ? "x0 · fixed" : `x${index}`}</text>
+                <text x="470" y="-6" className="alu-selected">{index === 0 ? "x0 - fixed" : `x${index}`}</text>
                 <text x="470" y="15">{hex(t.words[index])}</text>
                 <text x="532" y="5" className="alu-caption">Q</text>
               </g>
@@ -159,7 +160,7 @@ export function Architecture({ t }: { t: Signals }) {
         const y = i === 0 ? 152 : 388;
         return (
           <g key={i}>
-            <text x="750" y={i === 0 ? 13 : 539}>r{i + 1} · x{address} · {bits(address, 5)}</text>
+            <text x="750" y={i === 0 ? 13 : 539}>r{i + 1} - x{address} - {bits(address, 5)}</text>
             <Wire d={i === 0 ? "M750 20V63" : "M750 520V482"} control />
             <g transform={`translate(0 ${y})`}><Solid paths={mux} tone="mid" crease="lo" /></g>
             {t.rows.map((index, j) =>
@@ -167,13 +168,13 @@ export function Architecture({ t }: { t: Signals }) {
                 className={index === address ? "alu-selected" : "alu-muted"}>{index}</text>)}
             {["M", "U", "X"].map((letter, j) =>
               <text key={letter} x="764" y={y - 15 + j * 20}>{letter}</text>)}
-            <text x="854" y={y - 33}>Read {i + 1}</text>
-            <text x="854" y={y - 11} className="alu-selected">{hex(i === 0 ? t.read1 : t.read2)}</text>
-            <Wire d={`M784 ${y}H914`} />
-            <text x="854" y={y + 22} className="alu-caption">32-to-1 MUX</text>
+            <text x="862" y={y - 33}>Read {i + 1}</text>
+            <text x="862" y={y - 11} className="alu-selected">{hex(i === 0 ? t.read1 : t.read2)}</text>
+            <Wire d={`M784 ${y}H922`} />
+            <text x="862" y={y + 22} className="alu-caption">32-to-1 MUX</text>
           </g>
         );
       })}
-    </svg>
+    </Flowchart>
   );
 }

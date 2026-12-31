@@ -15,6 +15,7 @@
 #rf-error { padding: 1rem; margin: 0; border: 1px solid var(--rule); border-top: 0; }
 .rf-views {
   display: grid;
+  container-type: inline-size;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   border: 1px solid var(--rule);
   border-top: 0;
@@ -30,11 +31,9 @@
 }
 .rf-views h2 { font-size: 1.65rem; font-weight: 500; margin: 0; letter-spacing: -0.06em; }
 .rf-views .alu-legend { display: flex; padding: 0; }
-.rf-views .alu-circuit { font-size: 1.45rem; }
-.rf-views .alu-caption { font-size: 1.25rem; }
 .rf-box, .rf-architecture { margin: 0 auto; }
-.rf-box { max-width: 48rem; }
-.rf-architecture { max-width: 102rem; }
+.rf-box { max-width: calc(var(--flowchart-unit) * 462); }
+.rf-architecture { max-width: calc(var(--flowchart-unit) * 940); }
 .rf-status { margin: 1.6rem; border-top: 1px solid var(--rule); padding-top: 0.5rem; }
 .rf-status p { margin: 1.1rem 0 0; }
 .rf-status b { font-weight: 600; margin-right: 0.5rem; }
@@ -44,8 +43,8 @@
 @media (min-width: 961px) and (max-height: 880px) {
   .rf-study .alu-intro { padding: 1.2rem 0; }
   .rf-views header { padding: 1.2rem 1.4rem; }
-  .rf-architecture { max-width: clamp(74rem, calc((100dvh - 31rem) * 940 / 560), 102rem); }
-  .rf-box { max-width: clamp(33rem, calc((100dvh - 46rem) * 462 / 334), 48rem); }
+  .rf-architecture { max-height: max(44rem, 100dvh - 31rem); }
+  .rf-box { max-height: max(24rem, 100dvh - 46rem); }
   .rf-status { margin: 0.8rem 1.4rem; }
   .rf-status p { margin-top: 0.8rem; }
 }
