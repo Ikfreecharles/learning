@@ -16,7 +16,6 @@
 .float-title .eyebrow { margin-bottom: 1rem; color: #555; }
 .float-title h1 {
   font-size: clamp(2.2rem, 0.8rem + 2.25vw, 3.25rem);
-  letter-spacing: -0.08em;
 }
 .float-study :is(button, input, select) {
   min-width: 0;
@@ -63,7 +62,6 @@
 /* HTML bits and calculations need the same scale that the SVG viewBox applies. */
 .float-layout, .float-explain, .float-method, .float-special, .float-heading code {
   font-size: var(--flowchart-font-size);
-  letter-spacing: -0.04em;
 }
 @supports (font-size: calc(1rem * (1cqw / 1px))) {
   .float-layout, .float-explain, .float-method, .float-special, .float-heading code {
@@ -81,7 +79,6 @@
   font-weight: 500;
   color: #111;
   font-size: 1.87rem;
-  letter-spacing: -0.07em;
 }
 .float-layout {
   display: grid;
@@ -89,7 +86,7 @@
 }
 .float-row {
   display: grid;
-  grid-template-columns: 5.5em 3em 8fr 23fr 7.6em;
+  grid-template-columns: 5.5em 3em 8fr 23fr 9em;
   align-items: center;
   gap: 0.6rem;
   text-align: center;
@@ -181,6 +178,7 @@
 }
 .float-study :is(sup, sub) { font-size: 0.75em; }
 .float-sum {
+  font-variant-numeric: tabular-nums;
   width: fit-content;
   max-width: 100%;
   text-align: right;
