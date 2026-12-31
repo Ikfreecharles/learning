@@ -29,7 +29,7 @@
   padding: 1.6rem;
   gap: 1rem;
 }
-.rf-views h2 { font-size: 1.65rem; font-weight: 500; margin: 0; letter-spacing: -0.06em; }
+.rf-views h2 { font-size: 1.65rem; font-weight: 500; margin: 0; }
 .rf-views .alu-legend { display: flex; padding: 0; }
 .rf-box, .rf-architecture { margin: 0 auto; }
 .rf-box { max-width: calc(var(--flowchart-unit) * 462); }

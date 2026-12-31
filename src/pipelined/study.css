@@ -15,7 +15,6 @@
 .pd-study h1,
 .pd-study h2 {
   font: 500 1.65rem var(--study-font);
-  letter-spacing: -0.08em;
   margin: 8px 0;
 }
 .pd-study h1 {

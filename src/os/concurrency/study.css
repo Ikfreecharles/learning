@@ -28,7 +28,7 @@
 }
 .cc-inspect div { display: flex; flex-wrap: wrap; align-content: flex-start; gap: .65rem 1.5rem; }
 .cc-inspect div + div { border-left: 1px solid var(--rule); padding-left: 2rem; }
-.cc-inspect strong { font-size: 1.35rem; letter-spacing: -.05em; }
+.cc-inspect strong { font-size: 1.35rem; }
 .cc-inspect b { font-weight: 400; color: #555; align-self: center; }
 .cc-inspect span { width: 100%; color: #444; min-height: 2.9rem; }
 .cc-key, .cc-key span { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }

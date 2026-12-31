@@ -8,7 +8,6 @@
 .alu-intro .eyebrow { margin-bottom: 1rem; color: #555; }
 .alu-intro h1 {
   font-size: clamp(2.2rem, 0.8rem + 2.25vw, 3.25rem);
-  letter-spacing: -0.08em;
 }
 .alu-intro p:last-child { margin: 1.2rem 0 0; color: #555; }
 .alu-toolbar, .alu-toolbar div, .alu-toolbar output, .alu-legend {
@@ -63,7 +62,6 @@
 .alu-circuit {
   width: 100%;
   fill: #111;
-  letter-spacing: -0.04em;
   --anatomy-weight: 0.8px;
   --anatomy-mid: #222;
   --anatomy-lo: #888;
@@ -113,7 +111,7 @@
   border-top: 1px solid var(--rule);
   padding: 1.8rem 0;
 }
-.alu-notes h2 { font-size: 1.8rem; font-weight: 500; margin: 0; letter-spacing: -0.06em; }
+.alu-notes h2 { font-size: 1.8rem; font-weight: 500; margin: 0; }
 .alu-equation { font-size: 1.25rem; margin: 1.2rem 0 0; }
 .alu-equation span { white-space: nowrap; }
 .alu-notes section p:not(.alu-equation) { color: #555; margin: 1.2rem 0 0; max-width: 64ch; }

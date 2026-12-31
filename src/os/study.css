@@ -7,14 +7,14 @@
 .os-study .header-divider, .os-study .header-tagline { display: none; }
 .os-intro { padding: 1.9rem 0 1.4rem; }
 .os-intro .eyebrow { margin-bottom: 1rem; color: #555; }
-.os-intro h1 { font-size: clamp(2.2rem, 0.8rem + 2.25vw, 3.25rem); letter-spacing: -0.08em; }
+.os-intro h1 { font-size: clamp(2.2rem, 0.8rem + 2.25vw, 3.25rem); }
 .os-tabs { display: flex; flex-wrap: wrap; gap: .6rem; padding-bottom: 1.4rem; border-bottom: 1px solid var(--rule); margin-bottom: 1.5rem; }
 .os-study .os-tabs a { padding: .8rem 1.2rem; border: 1px solid #bbb; text-decoration: none; }
 .os-study .os-tabs a:hover { border-color: #111; }
 .os-study .os-tabs a[aria-current] { background: #111; border-color: #111; color: white; }
 .os-description { margin: 0 0 1.5rem; color: #555; }
-.os-study h2 { font-size: 1.65rem; font-weight: 500; letter-spacing: -0.06em; margin: 0 0 1.2rem; }
-.os-study small { font-size: 1rem; color: #555; letter-spacing: normal; font-weight: 400; }
+.os-study h2 { font-size: 1.65rem; font-weight: 500; margin: 0 0 1.2rem; }
+.os-study small { font-size: 1rem; color: #555; font-weight: 400; }
 .os-study button, .os-study select, .os-study input[type=number] {
   background: white;
   color: inherit;
