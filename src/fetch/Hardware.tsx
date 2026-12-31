@@ -13,7 +13,7 @@ const bodies = {
   tlbComparator: extrudeBlock(circleRing(0, 0, 12)),
   walker: box(152, 148, 26),
   memory: box(208, 709),
-  cache: box(312, 288),
+  cache: box(348, 288),
   // Leave room for the lower edge between the 20-unit L2 rows.
   tagComparator: extrudeBlock(circleRing(0, 0, 7.8)),
   encoder: box(134, 24),

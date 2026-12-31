@@ -100,71 +100,71 @@ export function Cache({ level, frame }: { level: "l1" | "l2"; frame: Frame }) {
       <g className={indexing ? "wire live" : "wire"}>
         <Line d="M163 434V476" />
       </g>
-      <Hardware unit="cache" y={476} />
-      <text className="name" x="12" y="497">
+      <Hardware unit="cache" x={-36} y={476} />
+      <text className="name" x="-24" y="497">
         {first ? "L1-I - 32 KiB" : "L2 - 256 KiB"}
       </text>
       <text x="291" y="497" textAnchor="end">
         {sets} sets - {ways}-way
       </text>
-      <rect className="contents" x="1" y="509" width="120" height="254" />
+      <rect className="contents" x="-35" y="509" width="138" height="254" />
       {wordRows.map((n) => (
         <g key={n}>
           {select && n === address?.word && (
             <rect
               className="selected-cell"
-              x="1"
+              x="-35"
               y={508 + n * 16}
-              width="120"
+              width="138"
               height="16"
             />
           )}
-          {n > 0 && n % 4 === 0 && <path d={`M0 ${508 + 16 * n}H122`} />}
-          <text x="10" y={520 + n * 16}>
+          {n > 0 && n % 4 === 0 && <path d={`M-36 ${508 + 16 * n}H104`} />}
+          <text x="-32" y={520 + n * 16}>
             {n}
           </text>
-          <text x="32" y={520 + n * 16}>
+          <text x="-9" y={520 + n * 16}>
             {line ? hex(line.words[n]) : "—"}
           </text>
         </g>
       ))}
-      <path d="M0 508H294 M122 508V764 M122 541H294" />
+      <path d="M-36 508H294 M104 508V764 M104 541H294" />
       {indexing && (
         <rect
           className="selected-cell"
-          x="123"
+          x="105"
           y="509"
-          width="170"
+          width="188"
           height="31"
         />
       )}
-      <text x="129" y="529" className="name">
+      <text x="111" y="529" className="name">
         Set {address?.index ?? "—"}
       </text>
       <text x="291" y="529" textAnchor="end">
         {line ? "Way " + selected : checked ? "Miss" : "—"}
       </text>
-      <Hardware unit="wayMux" x={139} y={544} />
+      <Hardware unit="wayMux" x={121} y={544} />
       <text textAnchor="middle">
         {["M", "U", "X"].map((letter, i) => (
-          <tspan key={letter} x="148" y={622 + i * 17}>
+          <tspan key={letter} x="130" y={622 + i * 17}>
             {letter}
           </tspan>
         ))}
       </text>
       <g className={line && active ? "wire live" : "wire"}>
-        <Line d="M139 635H122" />
+        <Line d="M121 635H104" />
       </g>
       <g className={compare ? "tag-bus compare" : "tag-bus"}>
         <path d={`M55 434V461H305V${rows[ways - 1].y}`} />
       </g>
-      <text x="179" y="555" textAnchor="middle">
+      <text x="161" y="555" textAnchor="middle">
         W
       </text>
-      <text x="197" y="555" textAnchor="middle">
+      <text x="179" y="555" textAnchor="middle">
         V
       </text>
-      <text x="237" y="555" textAnchor="middle">
+      <text x="228" y="555" textAnchor="middle">
         Tag
       </text>
       <g className={line && active ? "wire live" : "wire"}>
@@ -183,23 +183,23 @@ export function Cache({ level, frame }: { level: "l1" | "l2"; frame: Frame }) {
           <g key={way}>
             <title>{`Way ${way} - ${tag === undefined ? "Invalid" : "Valid - tag " + field(tag)}${chosen ? " - selected" : ""}`}</title>
             <rect
-              x="171"
+              x="153"
               y={y - 9}
-              width="95"
+              width="113"
               height="18"
               className={chosen ? "selected-cell" : "contents"}
             />
             <g className={chosen && active ? "wire live" : "wire"}>
-              <Line d={`M171 ${y}H157`} />
+              <Line d={`M153 ${y}H139`} />
             </g>
             <g className={chosen ? "name" : ""}>
-              <text x="179" y={y + 4} textAnchor="middle">
+              <text x="161" y={y + 4} textAnchor="middle">
                 {way}
               </text>
-              <text x="197" y={y + 4} textAnchor="middle">
+              <text x="179" y={y + 4} textAnchor="middle">
                 {address ? Number(tag !== undefined) : "—"}
               </text>
-              <text x="237" y={y + 4} textAnchor="middle">
+              <text x="228" y={y + 4} textAnchor="middle">
                 {tag === undefined ? "—" : field(tag)}
               </text>
             </g>
@@ -233,7 +233,7 @@ export function Cache({ level, frame }: { level: "l1" | "l2"; frame: Frame }) {
       })}
       <Hardware unit="encoder" x={170} y={733} />
       <g className={line && active ? "wire live" : "wire"}>
-        <Line d={`M170 745H148V${713.5 + blockDepth}`} dashed />
+        <Line d={`M170 745H130V${713.5 + blockDepth}`} dashed />
       </g>
       <text x="237" y="749" textAnchor="middle">
         {line

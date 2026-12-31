@@ -162,8 +162,8 @@ export function Diagram({ trace, frame }: { trace: Trace; frame: Frame }) {
           L2 miss
         </text>
         {wire("M1148 720H1070", ["fillL2"])}
-        {wire("M758 720H660", ["fillL1"])}
-        {[709, 1109].map((x) => (
+        {wire("M722 720H660", ["fillL1"])}
+        {[691, 1109].map((x) => (
           <text key={x} x={x} y="711" textAnchor="middle">
             512 bits
           </text>
@@ -175,7 +175,7 @@ export function Diagram({ trace, frame }: { trace: Trace; frame: Frame }) {
         {wordRows.map((n) => (
           <g key={n}>
             {wire(
-              "M348 " + (516 + 16 * n) + "H296",
+              "M312 " + (516 + 16 * n) + "H296",
               n === index ? ["selectWord", "word"] : [],
             )}
           </g>
