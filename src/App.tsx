@@ -17,8 +17,10 @@ const AluStudy = lazy(() => import("./alu/Study"));
 
 const RegisterStudy = lazy(() => import("./registers/Study"));
 const Alu32Study = lazy(() => import("./alu32/Study"));
+const ConcurrencyStudy = lazy(() => import("./os/concurrency/Study"));
 
 const studies = {
+  concurrency: { title: "Concurrency", component: ConcurrencyStudy },
   registers: { title: "Inside a register file", component: RegisterStudy },
   alu32: { title: "Inside a 32-bit ALU", component: Alu32Study },
   alu: { title: "Inside a 1-bit ALU", component: AluStudy },
