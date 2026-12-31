@@ -1522,8 +1522,6 @@ export function Board({
             <text
               x="514"
               y="236"
-              textLength="67"
-              lengthAdjust="spacingAndGlyphs"
               textAnchor="middle"
               className="pd-code"
             >
@@ -1599,15 +1597,9 @@ export function Board({
                     return candidates.map(([input, word], n) => (
                       <text
                         key={operand + input}
-                        x="768"
+                        x={word !== undefined && String(word | 0).length > 5 ? 826 : 768}
                         y={369 + index * 128 + n * 28}
                         textAnchor="end"
-                        lengthAdjust="spacingAndGlyphs"
-                        textLength={
-                          word !== undefined && String(word | 0).length > 5
-                            ? 80
-                            : undefined
-                        }
                         className="pd-mux-value"
                         data-selected={source === input}
                       >
