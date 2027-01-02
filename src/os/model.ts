@@ -6,7 +6,6 @@ export type Job = {
   cpu: number;
   every: number;
   wait: number;
-  estimate: number;
   tickets: number;
 };
 export type Settings = {
@@ -14,17 +13,16 @@ export type Settings = {
   quantum: number;
   allotments: number[];
   boost: number;
-  ideal: boolean;
   seed: number;
 };
 export const defaults: Settings = {
   jobs: [
-    { id: "P1", arrival: 0, cpu: 11, every: 0, wait: 3, estimate: 9, tickets: 40 },
-    { id: "P2", arrival: 1, cpu: 5, every: 2, wait: 4, estimate: 3, tickets: 30 },
-    { id: "P3", arrival: 3, cpu: 7, every: 0, wait: 3, estimate: 6, tickets: 20 },
-    { id: "P4", arrival: 6, cpu: 4, every: 1, wait: 2, estimate: 2, tickets: 10 },
+    { id: "P1", arrival: 0, cpu: 11, every: 0, wait: 3, tickets: 40 },
+    { id: "P2", arrival: 1, cpu: 5, every: 2, wait: 4, tickets: 30 },
+    { id: "P3", arrival: 3, cpu: 7, every: 0, wait: 3, tickets: 20 },
+    { id: "P4", arrival: 6, cpu: 4, every: 1, wait: 2, tickets: 10 },
   ],
-  quantum: 3, allotments: [4, 6], boost: 18, ideal: false, seed: 42,
+  quantum: 3, allotments: [4, 6], boost: 18, seed: 42,
 };
 
 function randomSequence(seed: number) {
@@ -46,7 +44,8 @@ export function randomArrivals(jobs: Job[], seed: number) {
 export type Process = Job & {
   state: "New" | "Ready" | "Running" | "Blocked" | "Terminated";
   used: number;
-  burst: number;
+  remaining: number;
+  inlineIO: number;
   wake: number;
   first: number | null;
   completion: number | null;
@@ -65,18 +64,17 @@ export type Tick = {
   draw: { ticket: number; total: number; ranges: { id: string; start: number; end: number }[] } | null;
 };
 
-export function rank(p: Process, ideal: boolean) {
-  if (ideal) return Math.min(p.cpu - p.used, p.every ? p.every - p.burst : Infinity);
-  return Math.max(1, p.estimate - p.burst);
+export function ioTicks(job: Job) {
+  // The final CPU tick exits the job without requesting another I/O.
+  return job.every ? Math.floor((job.cpu - 1) / job.every) * job.wait : 0;
 }
 
 // One snapshot per interval [time, time + 1), then the final clock boundary.
-// Only execution and the optional ideal ranking can see the next burst end.
 export function simulate(config: Settings, policy: Policy) {
-  const { jobs, quantum, allotments, boost, ideal, seed } = config;
+  const { jobs, quantum, allotments, boost, seed } = config;
   const random = randomSequence(seed);
   const processes: Process[] = jobs.map(job => ({
-    ...job, state: "New", used: 0, burst: 0, wake: 0, first: null,
+    ...job, state: "New", used: 0, remaining: job.cpu + ioTicks(job), inlineIO: 0, wake: 0, first: null,
     completion: null, level: 0, spent: 0, slice: 0,
   }));
   const ticks: Tick[] = [];
@@ -90,13 +88,21 @@ export function simulate(config: Settings, policy: Policy) {
     let draw: Tick["draw"] = null;
     let decision = "";
     // Charge the preceding interval before processing simultaneous arrivals.
-    if (running) {
+    for (const p of processes) {
+      if (p.state === "Blocked") p.remaining--;
+    }
+    if (running && running.inlineIO > 0) {
+      // Only the scheduled job advances through inline I/O, even after STCF preemption.
+      running.remaining--;
+      running.inlineIO--;
+      if (!running.inlineIO) events.push(`${running.id} finishes I/O.`);
+    } else if (running) {
       const p: Process = running;
+      p.remaining--;
       p.used++;
       p.slice++;
-      p.burst++;
       p.spent++;
-      if (p.used === p.cpu) {
+      if (p.remaining === 0) {
         p.state = "Terminated";
         p.completion = time;
         reason = "exit";
@@ -109,15 +115,18 @@ export function simulate(config: Settings, policy: Policy) {
           p.spent = 0;
           events.push(`${p.id} uses its allotment and drops to Q${p.level}.`);
         }
-        if (p.every && p.burst === p.every) {
-          p.estimate = (p.estimate + p.burst) / 2;
-          p.burst = 0;
-          p.state = "Blocked";
-          p.wake = time + p.wait;
-          p.slice = 0;
-          reason = "io";
-          events.push(`${p.id} blocks for I/O until t = ${p.wake}.`);
-          running = null;
+        if (p.every && p.used % p.every === 0) {
+          if (sliced) {
+            p.state = "Blocked";
+            p.wake = time + p.wait;
+            p.slice = 0;
+            reason = "io";
+            events.push(`${p.id} blocks for I/O until t = ${p.wake}.`);
+            running = null;
+          } else {
+            p.inlineIO = p.wait;
+            events.push(`${p.id} starts I/O.`);
+          }
         } else if (sliced && (exhausted || p.slice === quantum)) {
           reason = "timer";
           if (!exhausted) events.push(`${p.id} reaches the end of its slice.`);
@@ -143,7 +152,7 @@ export function simulate(config: Settings, policy: Policy) {
     if (running) {
       const current: Process = running;
       if (!reason && ready.some(p => (feedback && p.level < current.level) ||
-          (policy === "STCF" && rank(p, ideal) < rank(current, ideal)))) {
+          (policy === "STCF" && p.remaining < current.remaining))) {
         reason = "preempt";
         events.push(`${current.id} is preempted.`);
       }
@@ -160,7 +169,7 @@ export function simulate(config: Settings, policy: Policy) {
       }
     }
     if (feedback) ready.sort((a, b) => a.level - b.level);
-    if (policy === "SJF" || policy === "STCF") ready.sort((a, b) => rank(a, ideal) - rank(b, ideal));
+    if (policy === "SJF" || policy === "STCF") ready.sort((a, b) => a.remaining - b.remaining);
     if (!running && ready.length) {
       let index = 0;
       if (policy === "Lottery") {
@@ -181,11 +190,12 @@ export function simulate(config: Settings, policy: Policy) {
       if (draw) decision = `Ticket ${draw.ticket} of ${draw.total} belongs to ${id}.`;
       else if (feedback) decision = `${id} leads Q${running.level}, the highest nonempty queue.`;
       else if (policy === "SJF" || policy === "STCF") {
-        decision = `${id} has the shortest ${ideal ? "known" : "estimated"} ${policy === "STCF" ? "remaining " : ""}burst (${Number(rank(running, ideal).toFixed(2))} ticks).`;
+        decision = `${id} has the shortest ${policy === "STCF" ? "remaining " : ""}runtime (${running.remaining} ticks).`;
       } else decision = `${id} is first in the ready queue.`;
     } else if (running) {
-      decision = policy === "STCF" ? `No ready job outranks ${running.id}.`
-        : sliced ? `${running.id} continues its slice.` : `${running.id} keeps the CPU until it blocks or exits.`;
+      decision = running.inlineIO ? `${running.id} stays scheduled during I/O.`
+        : policy === "STCF" ? `No ready job has less time left than ${running.id}.`
+        : sliced ? `${running.id} continues its slice.` : `${running.id} runs until completion.`;
     } else {
       decision = processes.every(p => p.state === "Terminated") ? "All processes have finished." : "No process is ready. The CPU waits.";
     }

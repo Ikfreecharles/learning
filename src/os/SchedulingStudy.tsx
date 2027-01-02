@@ -1,15 +1,20 @@
 import { useMemo, useState } from "react";
-import { policies, rank, simulate, type Policy, type Settings } from "./model";
+import { ioTicks, policies, simulate, type Policy, type Settings } from "./model";
 import { Setting, Timeline, usePlayback, Workload, type Experiment } from "./Shared";
 
 const descriptions = {
-  FIFO: "First in, first out. Run the oldest ready job until it blocks or finishes. Returning jobs join the tail.",
-  SJF: "Shortest job first. Choose the shortest CPU burst and let it run until it blocks or finishes.",
-  STCF: "Shortest time to completion first. A shorter remaining CPU burst preempts the current job. Ties keep the current job running.",
+  FIFO: "First in, first out. Run jobs in arrival order, including each job’s I/O.",
+  SJF: "Shortest job first. When a job finishes, choose the ready job with the shortest total runtime.",
+  STCF: "Shortest time to completion first. Compare the CPU and I/O time left at each arrival. On a tie, keep the current job running.",
   "Round Robin": "Give each ready process a turn. At the end of its slice, an unfinished process rejoins the tail of the queue.",
   MLFQ: "Multi-level feedback queue. Run the highest nonempty queue first, using Round Robin within each level. New jobs enter Q0.",
   Lottery: "Draw one ticket among ready jobs for each slice. A process with more tickets has a greater chance of winning.",
 };
+
+const metricRows = [
+  ["arrival", "Arrival"], ["first", "First run"], ["completion", "Completion"],
+  ["turnaround", "Turnaround"], ["response", "Response"],
+] as const;
 
 export default function SchedulingStudy({ settings, update }: Experiment) {
   const [policy, select] = useState<Policy>("FIFO");
@@ -25,7 +30,42 @@ export default function SchedulingStudy({ settings, update }: Experiment) {
   const lastDraw = lottery ? ticks.slice(0, index + 1).findLast(t => t.draw) : null;
   const draw = lastDraw?.draw;
   return <>
-    <p className="os-description">Switch policies to replay the same four jobs. Select a tick to inspect the ready queue and the scheduler’s decision.</p>
+    <div className="os-scheduling-summary">
+      <section>
+        <h2>Parameters</h2>
+        <p>1 CPU - {settings.jobs.length} processes</p>
+        <p>Processes arrive at different times. Some use only the CPU and others also perform I/O.</p>
+        <p>CPU time + I/O time = runtime (ticks)</p>
+        <ul className="os-runtimes">{settings.jobs.map(job => {
+          const io = ioTicks(job);
+          return <li key={job.id}>{job.id} - {job.cpu} + {io} = <b>{job.cpu + io}</b></li>;
+        })}</ul>
+      </section>
+      <section>
+        <h2>Scheduling assumptions</h2>
+        <ul className="os-assumptions">
+          <li>Each process has the same runtime across all policies.</li>
+          {sliced ? <>
+            <li>The scheduler does not know job runtimes in advance.</li>
+            <li>Jobs share the CPU in time slices.</li>
+            <li>Jobs block during I/O, so another job can run.</li>
+          </> : <>
+            <li>CPU and I/O times are known in advance.</li>
+            <li>I/O counts toward runtime without blocking the job.</li>
+            <li>{policy === "STCF"
+              ? "A new job preempts the current job only if it needs less time than the current job has left."
+              : "Once started, each job runs to completion."}</li>
+          </>}
+          <li>Kernel work takes zero ticks.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Scheduling metrics</h2>
+        <p>T<sub>turnaround</sub> = T<sub>completion</sub> − T<sub>arrival</sub></p>
+        <p>T<sub>response</sub> = T<sub>first run</sub> − T<sub>arrival</sub></p>
+        <p>Turnaround includes CPU time, I/O time and time spent in the ready queue. Response measures the initial wait for the CPU.</p>
+      </section>
+    </div>
     <div className="os-policies" role="group" aria-label="Scheduling policy">{policies.map(p =>
       <button key={p} aria-pressed={p === policy} onClick={() => { seek(0); select(p); }}>{p}</button>
     )}</div>
@@ -37,10 +77,6 @@ export default function SchedulingStudy({ settings, update }: Experiment) {
           change={v => apply({ allotments: settings.allotments.map((n, k) => k === i ? v : n) })} />)}
         <Setting label="Boost S" value={settings.boost} max={60} change={boost => apply({ boost })} />
       </>}
-      {ranked && <label>Burst length <select value={settings.ideal ? "known" : "estimated"}
-        onChange={e => apply({ ideal: e.target.value === "known" })}>
-        <option value="estimated">Estimated</option><option value="known">Known - ideal</option>
-      </select></label>}
       <Workload settings={settings} pause={pause} apply={apply} />
       <output>t = {index} / {ticks.length - 1}</output>
     </div>
@@ -53,20 +89,19 @@ export default function SchedulingStudy({ settings, update }: Experiment) {
             {feedback && <b>Q{level}</b>}
             {queue.length === 0 && <small>Empty</small>}
             {queue.map(p => <span key={p.id}>{p.id}
-              {ranked && " - " + Number(rank(p, settings.ideal).toFixed(2))}
+              {ranked && " - " + p.remaining}
               {feedback && ` - ${p.spent}/${settings.allotments[p.level] ?? "∞"}`}
               {lottery && " - " + p.tickets}
             </span>)}
           </div>;
         })}
-        <p>Blocked - {processes.filter(p => p.state === "Blocked").map(p => `${p.id} until ${p.wake}`).join(", ") || "NULL"}</p>
+        {sliced && <p>Blocked - {processes.filter(p => p.state === "Blocked").map(p => `${p.id} until ${p.wake}`).join(", ") || "NULL"}</p>}
         <p>New - {processes.filter(p => p.state === "New").map(p => `${p.id} at ${p.arrival}`).join(", ") || "NULL"}</p>
       </section>
       <span className="os-arrow" aria-hidden="true" />
       <section>
         <h2>{policy} scheduler</h2>
         <p>{descriptions[policy]}</p>
-        {ranked && <p>{settings.ideal ? "Ideal mode reveals the next CPU burst to the scheduler." : "After I/O, predict the next burst by averaging the last burst and its estimate. Remaining estimates have a one-tick minimum."}</p>}
         {feedback && <p>CPU time accumulates across I/O. Using the full allotment moves a job down one level. Every {settings.boost} ticks all unfinished arrivals return to Q0, including blocked jobs. Next boost at t = {(Math.floor(index / settings.boost) + 1) * settings.boost}.</p>}
         {draw && <div>
           <b>Draw at t = {lastDraw.time} - {draw.ticket} / {draw.total}</b>
@@ -79,31 +114,33 @@ export default function SchedulingStudy({ settings, update }: Experiment) {
       <a href="#virtualization" className="os-cpu">
         <span>CPU virtualization ↗</span>
         <strong>{running?.id ?? "Idle"}</strong>
-        {running && <span>{sliced ? `Slice ${running.slice + 1} / ${settings.quantum}` : `${running.used} ticks used`}</span>}
+        {running && <span>{sliced ? `Slice ${running.slice + 1} / ${settings.quantum}` :
+          `${running.inlineIO ? "I/O" : "CPU"} - ${running.remaining} ${running.remaining === 1 ? "tick" : "ticks"} left`}</span>}
         {running && feedback && <span>Q{running.level} - {running.spent}/{settings.allotments[running.level] ?? "∞"} used</span>}
       </a>
     </div>
     <div className="os-event" role="status"><b>t = {index}</b> {events.join(" ")} {tick.decision}</div>
-    <Timeline ticks={ticks} time={index} jump={seek} />
     <div className="os-results">
+      <Timeline ticks={ticks} time={index} jump={seek} includesIO={!sliced}>
+        <small>Select a tick or an underlined time to inspect the scheduler’s decision.</small>
+      </Timeline>
       <section>
-        <h2>Full run - {policy} <small>Time in ticks</small></h2>
-        <div className="os-scroll"><table>
-          <thead><tr>{["PID", "Arrival", "First run", "Completion", "Turnaround", "Response"].map(name => <th key={name}>{name}</th>)}</tr></thead>
-          <tbody>{metrics.map(m => <tr key={m.id} className={running?.id === m.id ? "current" : ""}>
-            <th>{m.id}</th>
-            {[m.arrival, m.first, m.completion].map((time, j) => <td key={j}><button className="os-link" onClick={() => seek(time)}>{time}</button></td>)}
-            <td>{m.turnaround}</td><td>{m.response}</td>
+        <h2>Full run - {policy}</h2>
+        <div className="os-scroll"><table aria-label={`Full run - ${policy} in ticks`}>
+          <thead><tr>
+            <th scope="col">Ticks</th>
+            {metrics.map(m => <th key={m.id} scope="col" className={running?.id === m.id ? "current" : ""}>{m.id}</th>)}
+            <th scope="col">Avg</th>
+          </tr></thead>
+          <tbody>{metricRows.map(([field, label]) => <tr key={field}>
+            <th scope="row">{label}</th>
+            {metrics.map(m => <td key={m.id} className={running?.id === m.id ? "current" : ""}>
+              {field === "turnaround" || field === "response" ? m[field] :
+                <button className="os-link" aria-label={`${m.id} ${label} at tick ${m[field]}`} onClick={() => seek(m[field])}>{m[field]}</button>}
+            </td>)}
+            <td>{field === "turnaround" ? turnaround : field === "response" ? response : "—"}</td>
           </tr>)}</tbody>
-          <tfoot><tr><th colSpan={4}>Average</th><td>{turnaround}</td><td>{response}</td></tr></tfoot>
         </table></div>
-      </section>
-      <section>
-        <h2>Scheduling metrics</h2>
-        <p>T<sub>turnaround</sub> = T<sub>completion</sub> − T<sub>arrival</sub></p>
-        <p>T<sub>response</sub> = T<sub>first run</sub> − T<sub>arrival</sub></p>
-        <p>Turnaround includes time blocked for I/O. Response measures the initial wait for the CPU.</p>
-        <small>One tick is one unit of CPU time. Kernel work has zero cost here. Independent I/O requests can overlap. Select an underlined time to jump to it.</small>
       </section>
     </div>
   </>;

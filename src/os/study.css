@@ -147,7 +147,18 @@
 .os-dialog footer { justify-content: flex-end; }
 .os-dialog footer button:first-child { margin-right: auto; }
 .os-dialog [role=alert] { border-left: 3px solid; padding-left: 1rem; }
-.os-results { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(47rem, 1fr); align-items: center; gap: 2.4rem; margin: 1.8rem 0; }
+.os-results {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(24rem, 1fr);
+  gap: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+.os-results .os-time { padding: 0; border-top: 0; }
+.os-results table { font-variant-numeric: tabular-nums; }
+.os-results th, .os-results td { padding: .4rem .3rem; }
+.os-results tr > :not(:first-child) { text-align: right; }
+.os-results td:last-child { font-weight: 600; }
 .os-cpu-layout section, .os-results section { min-width: 0; }
 .os-cpu-layout {
   display: grid;
@@ -182,10 +193,23 @@
 .os-ticks button:hover, .os-ticks button[aria-current] { outline: 1px solid #111; outline-offset: -1px; }
 .os-ticks button:focus-visible { outline-offset: -2px; }
 .os-ticks button[aria-current] span:first-child { background: #111; color: white; }
-.os-ticks .Running, .os-key i:first-child { background: #161616; }
-.os-ticks .Ready, .os-key i:last-child { background: #ddd; }
-.os-ticks .Blocked, .os-key i:nth-child(2) { background: repeating-linear-gradient(-45deg,#aaa 0 1px,#fff 1px 4px); }
+.os-time .Running { background: #161616; }
+.os-time .Ready { background: #ddd; }
+.os-time .IO { background: repeating-linear-gradient(45deg,#222 0 2px,#fff 2px 5px); }
+.os-time .Blocked { background: repeating-linear-gradient(-45deg,#aaa 0 1px,#fff 1px 4px); }
 .os-scrub { display: grid; grid-template-columns: 5rem 1fr; align-items: center; margin: 1.3rem 0 0; font-size: 1rem; }
+.os-scheduling-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem 3rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.os-scheduling-summary p { margin: .5rem 0 0; }
+.os-scheduling-summary sub { font-size: 1rem; }
+.os-runtimes { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; list-style: none; padding: 0; margin: .5rem 0 0; }
+.os-assumptions { display: grid; gap: .5rem; margin: 0; padding-left: 1.5rem; }
 .os-policies { margin-bottom: 1rem; }
 .os-scheduler { display: grid; grid-template-columns: 1fr 7% 1.1fr 7% 18%; align-items: center; margin: 2rem 0; }
 .os-scheduler p:last-child { margin-bottom: 0; }
@@ -201,8 +225,6 @@
 .os-ticket span { background: #aaa; border-right: 1px solid white; }
 .os-ticket span:nth-child(even) { background: #ddd; }
 .os-ticket i { position: absolute; top: -0.4rem; bottom: -0.4rem; width: 2px; background: #111; }
-.os-results { margin-top: 0; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
-.os-results sub { font-size: 1rem; }
 @media (max-width: 1310px) {
   .os-cpu-layout { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
   .os-cpu-layout > section:first-child { grid-column: 1 / -1; }
@@ -215,8 +237,10 @@
   .os-cpu-notes { border: 0; padding: 0; }
 }
 @media (max-width: 1060px) {
-  .os-results { grid-template-columns: minmax(0,1fr); }
   .os-scheduler { grid-template-columns: 1fr 5% 1fr 5% 18%; }
+}
+@media (max-width: 860px) {
+  .os-scheduling-summary, .os-results { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
   .os-scheduler { grid-template-columns: 1fr; gap: 1rem; }

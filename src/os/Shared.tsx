@@ -24,7 +24,7 @@ export function Workload({ settings, apply, pause }: {
   const fields = [
     ["arrival", "Arrival", 0, 30], ["cpu", "CPU ticks", 1, 40],
     ["every", "I/O every", 0, 39], ["wait", "I/O length", 1, 10],
-    ["estimate", "Estimate", 1, 40], ["tickets", "Tickets", 1, 999],
+    ["tickets", "Tickets", 1, 999],
   ] as const;
   return <>
     <button onClick={() => {
@@ -59,8 +59,8 @@ export function Workload({ settings, apply, pause }: {
             </td>)}
           </tr>)}</tbody>
         </table></div>
-        <p><b>I/O every</b> counts CPU ticks between requests. Set it to 0 for CPU only. I/O length is the time spent blocked.</p>
-        <p><b>Estimate</b> predicts the first CPU burst for SJF and STCF. Tickets set the lottery weight.</p>
+        <p><b>I/O every</b> counts CPU ticks between requests. Set it to 0 for CPU only. The final CPU tick ends the job.</p>
+        <p><b>I/O length</b> is the duration of each request in ticks. Tickets set the lottery weight.</p>
         <div className="os-options">
           <label>Seed <input type="number" min="1" max="999999" required value={Number.isNaN(seed) ? "" : seed}
             onChange={e => setSeed(e.target.valueAsNumber)} /></label>
@@ -132,8 +132,8 @@ export function Setting({ label, value, max, change }: {
   </select></label>;
 }
 
-export function Timeline({ ticks, time, jump, children }: {
-  ticks: Tick[]; time: number; jump: (time: number) => void; children?: ReactNode;
+export function Timeline({ ticks, time, jump, includesIO = false, children }: {
+  ticks: Tick[]; time: number; jump: (time: number) => void; includesIO?: boolean; children?: ReactNode;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const end = ticks.length - 1;
@@ -146,7 +146,11 @@ export function Timeline({ ticks, time, jump, children }: {
   return <section className="os-time">
     <div className="os-line">
       <h2>CPU timeline</h2>
-      <span className="os-key"><i /> Running <i /> Blocked <i /> Ready</span>
+      <span className="os-key">
+        <i className="Running" /> {includesIO ? "CPU" : "Running"}
+        <i className={includesIO ? "IO" : "Blocked"} /> {includesIO ? "I/O" : "Blocked"}
+        <i className="Ready" /> Ready
+      </span>
       {children}
       <button className="os-link" onClick={() => jump(end)}>End - t = {end} →</button>
     </div>
@@ -155,11 +159,12 @@ export function Timeline({ ticks, time, jump, children }: {
       <div className="os-scroll" ref={viewport}>
         <div className="os-ticks" style={{ minWidth: end * 2.45 + "rem" }}>
           {ticks.slice(0, -1).map(t => {
-            const label = `Tick ${t.time} - ${t.running?.id ?? "Idle"}. ${t.events.join(" ")} ${t.decision}`;
+            const phase = includesIO && t.running ? (t.running.inlineIO ? " - I/O" : " - CPU") : "";
+            const label = `Tick ${t.time} - ${t.running?.id ?? "Idle"}${phase}. ${t.events.join(" ")} ${t.decision}`;
             return <button key={t.time} title={label} aria-label={label} aria-current={t.time === time ? "step" : undefined}
               onClick={() => jump(t.time)}>
               <span>{t.time}</span>
-              {t.processes.map(p => <span key={p.id} className={p.state} />)}
+              {t.processes.map(p => <span key={p.id} className={p.state === "Running" && p.inlineIO ? "IO" : p.state} />)}
             </button>;
           })}
         </div>

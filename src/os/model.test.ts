@@ -5,6 +5,7 @@ import { allocate, changeSpace, createSpace, gaps, placements, type Arena } from
 
 test("every policy gives one CPU to ready processes and accounts for all service and I/O", () => {
   for (const policy of policies) {
+    const inline = policy === "FIFO" || policy === "SJF" || policy === "STCF";
     for (const seed of [1, 23, 315]) {
       const jobs = randomArrivals(defaults.jobs, seed);
       assert.equal(new Set(jobs.map(p => p.arrival)).size, 4);
@@ -20,8 +21,15 @@ test("every policy gives one CPU to ready processes and accounts for all service
       for (const [i, job] of jobs.entries()) {
         const run = ticks.filter(t => t.running?.id === job.id);
         const blocked = ticks.filter(t => t.processes[i].state === "Blocked");
-        assert.equal(run.length, job.cpu);
-        assert.equal(blocked.length, job.every ? Math.floor((job.cpu - 1) / job.every) * job.wait : 0);
+        const io = job.every ? Math.floor((job.cpu - 1) / job.every) * job.wait : 0;
+        assert.equal(run.filter(t => !t.running?.inlineIO).length, job.cpu);
+        assert.equal(run.filter(t => t.running?.inlineIO).length, inline ? io : 0);
+        assert.equal(blocked.length, inline ? 0 : io);
+        if (policy === "FIFO" || policy === "SJF") {
+          assert.equal(metrics[i].completion - metrics[i].first, job.cpu + io);
+        }
+        assert.equal(ticks.at(-1)!.processes[i].remaining, 0);
+        assert.equal(ticks.at(-1)!.processes[i].used, job.cpu);
         assert.equal(metrics[i].response, run[0].time - job.arrival);
         assert.equal(metrics[i].turnaround, run.at(-1)!.time + 1 - job.arrival);
       }
@@ -31,9 +39,9 @@ test("every policy gives one CPU to ready processes and accounts for all service
 
 const pair = {
   ...defaults, quantum: 2,
-  jobs: [{ ...defaults.jobs[0], cpu: 5, estimate: 5 }, { ...defaults.jobs[1], cpu: 2, every: 0, estimate: 1 }],
+  jobs: [{ ...defaults.jobs[0], cpu: 5 }, { ...defaults.jobs[1], cpu: 2, every: 0 }],
 };
-test("FIFO and SJF finish the current burst, STCF preempts and RR rotates", () => {
+test("FIFO and SJF finish the current job, STCF preempts and RR rotates", () => {
   for (const [policy, order] of [["FIFO", "1111122"], ["SJF", "1111122"], ["STCF", "1221111"], ["Round Robin", "1122111"]] as const) {
     const { ticks } = simulate(pair, policy);
     assert.equal(ticks.map(t => t.running?.id.slice(1)).join(""), order);
@@ -43,13 +51,39 @@ test("FIFO and SJF finish the current burst, STCF preempts and RR rotates", () =
   assert.equal(fifo.turnaround, 5.5);
 });
 
-test("estimates can reverse the ideal burst ordering for both shortest policies", () => {
-  const jobs = [...pair.jobs, { ...defaults.jobs[2], arrival: 2, cpu: 1, estimate: 9 }];
-  assert.equal(simulate({ ...pair, jobs }, "SJF").ticks[5].running?.id, "P2");
-  assert.equal(simulate({ ...pair, jobs, ideal: true }, "SJF").ticks[5].running?.id, "P3");
-  const wrong = { ...pair, jobs: [pair.jobs[0], { ...pair.jobs[1], estimate: 10 }] };
-  assert.equal(simulate(wrong, "STCF").ticks[1].running?.id, "P1");
-  assert.equal(simulate({ ...wrong, ideal: true }, "STCF").ticks[1].running?.id, "P2");
+test("FIFO includes P2’s two I/O intervals without a switch or extra CPU work", () => {
+  const { ticks, metrics } = simulate(defaults, "FIFO");
+  assert.deepEqual(metrics[1], { id: "P2", arrival: 1, first: 11, completion: 24, turnaround: 23, response: 10 });
+  const job = ticks.slice(11, 24);
+  assert.ok(job.every(t => t.running?.id === "P2" && t.reason !== "io"));
+  assert.equal(job.map(t => t.running?.inlineIO ? "I" : "C").join(""), "CCIIIICCIIIIC");
+  assert.equal(ticks.at(-1)!.time, 41);
+});
+
+test("SJF and STCF rank by CPU plus I/O and exclude requests after the last CPU tick", () => {
+  const jobs = [
+    pair.jobs[0],
+    { ...pair.jobs[1], every: 1, wait: 2 }, // 2 CPU + 2 I/O ties P1 at arrival.
+    { ...defaults.jobs[2], arrival: 2, cpu: 3 },
+  ];
+  for (const policy of ["SJF", "STCF"] as const) {
+    const { ticks } = simulate({ ...defaults, jobs }, policy);
+    assert.equal(ticks.map(t => t.running?.id.slice(1)).join(""), "111113332222");
+  }
+});
+
+test("STCF can preempt during I/O and preserves the interrupted interval", () => {
+  const jobs = [
+    { ...pair.jobs[0], cpu: 2, every: 1, wait: 4 },
+    { ...pair.jobs[1], arrival: 2 },
+  ];
+  const { ticks, metrics } = simulate({ ...defaults, jobs }, "STCF");
+  assert.equal(ticks[2].reason, "preempt");
+  assert.equal(ticks[2].ready[0].remaining, 4);
+  assert.equal(ticks[2].ready[0].inlineIO, 3);
+  assert.equal(ticks.map(t => t.running?.id.slice(1)).join(""), "11221111");
+  assert.deepEqual(ticks.slice(4, 8).map(t => t.running?.inlineIO), [3, 2, 1, 0]);
+  assert.equal(metrics[0].completion, 8);
 });
 
 test("MLFQ charges across I/O and boosts blocked jobs without waking them", () => {
