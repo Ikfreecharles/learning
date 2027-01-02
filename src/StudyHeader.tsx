@@ -1,7 +1,7 @@
 export function StudyHeader({
   current,
 }: {
-  current: "riscv" | "pipeline" | "pipelined" | "fetch" | "floating" | "alu" | "alu32" | "registers" | "virtualization" | "memory" | "concurrency";
+  current: "riscv" | "pipeline" | "pipelined" | "fetch" | "floating" | "alu" | "alu32" | "registers" | "virtualization" | "memory" | "concurrency" | "persistence";
 }) {
   return (
     <header className="site-header">
@@ -55,6 +55,9 @@ export function StudyHeader({
         </a>
         <a href="#concurrency" aria-current={current === "concurrency" ? "page" : undefined}>
           <span>11</span> Concurrency
+        </a>
+        <a href="#persistence" aria-current={current === "persistence" ? "page" : undefined}>
+          <span>12</span> Persistence
         </a>
       </nav>
     </header>
