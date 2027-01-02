@@ -8,14 +8,6 @@
 .rv-study .header-divider {
   display: none;
 }
-.rv-study .study-switch {
-  flex-wrap: wrap;
-  gap: 8px 20px;
-}
-.rv-study .study-switch a,
-.rv-study .study-switch a > span {
-  font-size: 1rem;
-}
 .rv-study h1,
 .rv-study h2,
 .rv-study h3 {
@@ -682,13 +674,6 @@
   }
   .rv-study h1 {
     font-size: 2.6rem;
-  }
-  .rv-study .site-header .study-switch {
-    justify-content: flex-start;
-    gap: 10px 18px;
-  }
-  .rv-study .study-switch a > span {
-    display: none;
   }
   .rv-hero {
     padding-top: 16px;
