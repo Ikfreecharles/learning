@@ -33,8 +33,8 @@
 .cp-state p { margin: .75rem 0 0; color: #444; }
 .cp-result { justify-content: space-between; margin-top: 1.4rem; }
 .cp-legend { padding: 1.4rem 0; border-top: 1px solid var(--rule); color: #555; }
-.cp-legend span { gap: .7rem; }
-.cp-legend i { width: 2rem; height: 1.3rem; }
+.cp-legend span { gap: .7rem; flex-wrap: nowrap; }
+.cp-legend i, .cp-legend svg { flex-shrink: 0; width: 2rem; height: 1.3rem; }
 @media (max-width: 1130px) {
   .cp-sides { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; }
   .cp-sides section:first-child { padding-right: 0; }

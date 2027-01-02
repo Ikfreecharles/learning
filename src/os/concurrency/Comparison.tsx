@@ -10,6 +10,14 @@ const shape = extrudeBlock([[0, 0], [144, 0], [144, 62], [0, 62]]);
 const threads = ["T1", "T2"] as const;
 const locks = ["A", "B"] as const;
 
+function LegendArrow({ dashed = false }: { dashed?: boolean }) {
+  return <svg viewBox="0 0 20 13" role="img"
+    aria-label={dashed ? "Dashed arrow" : "Solid arrow"}>
+    <path className="cp-wires" d="M0 6.5H13" strokeDasharray={dashed ? "3 2" : undefined} />
+    <path d="M13 3L20 6.5L13 10Z" />
+  </svg>;
+}
+
 function Unit({ x, y, title, value, active = false }: {
   x: number; y: number; title: string; value: string; active?: boolean;
 }) {
@@ -164,8 +172,8 @@ function Comparison({ problem }: { problem: Problem }) {
     <div className="cp-legend">
       <span><i />Executing</span><span><i className="cp-blocked" />Blocked</span>
       <span>! Failure step</span>
-      <span>Solid arrow - {problem === "deadlock" ? "lock to owner" : "data transfer or lock to owner"}{problem === "order" && " or wake-up"}</span>
-      <span>Dashed arrow - lock request{problem === "order" && " or condition wait"}</span>
+      <span><LegendArrow />{problem === "deadlock" ? "Lock to owner" : "Data transfer or lock to owner"}{problem === "order" && " or wake-up"}</span>
+      <span><LegendArrow dashed />Lock request{problem === "order" && " or condition wait"}</span>
     </div>
   </>;
 }
